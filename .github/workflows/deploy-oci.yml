@@ -1,0 +1,102 @@
+name: Deploy QuantCooks to Oracle Cloud (OCI)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'apps/web/**'
+      - 'package.json'
+      - 'deploy/**'
+  workflow_dispatch:
+    inputs:
+      target_domain:
+        description: 'Target Domain'
+        required: false
+        default: 'cooks.quantrinity.in'
+
+concurrency:
+  group: deploy-quantcooks-oci-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    name: Build QuantCooks & Deploy to OCI VM
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.1
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Build web editor bundle
+        run: pnpm --filter @opencut/web run build
+
+      - name: Package release archive
+        run: |
+          mkdir -p /tmp/pkg
+          cp -r apps/web/dist/* /tmp/pkg/
+          mkdir -p /tmp/pkg/deploy
+          cp deploy/Caddyfile /tmp/pkg/deploy/
+          cp deploy/deploy-cloud.sh /tmp/pkg/deploy/
+          tar -czf /tmp/quantcooks-release.tar.gz -C /tmp/pkg .
+
+      - name: Deploy to Oracle Cloud VM via SSH
+        env:
+          SSH_KEY: ${{ secrets.QUANT_OCI_SSH_KEY || secrets.QUANTMAIL_OCI_SSH_KEY || secrets.QUANTZING_OCI_SSH_KEY }}
+          VM_IP: ${{ vars.QUANT_VM_IP || '130.210.86.242' }}
+          SSH_USER: ${{ vars.QUANT_SSH_USER || 'ubuntu' }}
+          TARGET_DOMAIN: ${{ inputs.target_domain || 'cooks.quantrinity.in' }}
+        run: |
+          if [ -z "$SSH_KEY" ]; then
+            echo "Skipping OCI SSH deploy (SSH_KEY is not configured)."
+            exit 0
+          fi
+
+          mkdir -p ~/.ssh
+          echo "$SSH_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+
+          scp -o StrictHostKeyChecking=no /tmp/quantcooks-release.tar.gz "$SSH_USER@$VM_IP:/tmp/quantcooks-release.tar.gz"
+
+          ssh -o StrictHostKeyChecking=no "$SSH_USER@$VM_IP" << 'EOF'
+            set -euo pipefail
+            sudo mkdir -p /var/www/quantcooks
+            sudo tar -xzf /tmp/quantcooks-release.tar.gz -C /var/www/quantcooks
+            sudo chown -R www-data:www-data /var/www/quantcooks 2>/dev/null || true
+
+            # Install Caddy configuration snippet
+            sudo mkdir -p /etc/caddy/vhosts
+            cat << 'CADDY_EOF' | sudo tee /etc/caddy/vhosts/cooks.quantrinity.in.caddy
+            cooks.quantrinity.in {
+                header {
+                    Cross-Origin-Opener-Policy "same-origin"
+                    Cross-Origin-Embedder-Policy "credentialless"
+                    X-Content-Type-Options "nosniff"
+                    X-Frame-Options "SAMEORIGIN"
+                    X-Powered-By "QuantCooks / QuantOS"
+                }
+                encode gzip zstd
+                root * /var/www/quantcooks
+                try_files {path} /index.html
+                file_server
+            }
+            CADDY_EOF
+
+            sudo systemctl reload caddy 2>/dev/null || true
+            echo "QuantCooks successfully deployed to /var/www/quantcooks."
+          EOF

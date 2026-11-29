@@ -1,0 +1,29 @@
+cooks.quantrinity.in {
+    header {
+        Cross-Origin-Opener-Policy "same-origin"
+        Cross-Origin-Embedder-Policy "credentialless"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "SAMEORIGIN"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        X-Powered-By "QuantCooks / QuantOS"
+    }
+
+    encode gzip zstd
+
+    # QuantStudio local creative engine bridge
+    handle /v1/* {
+        reverse_proxy 127.0.0.1:4260
+    }
+
+    handle /api/quantstudio/* {
+        uri strip_prefix /api/quantstudio
+        reverse_proxy 127.0.0.1:4260
+    }
+
+    # Static web editor build
+    handle {
+        root * /var/www/quantcooks
+        try_files {path} /index.html
+        file_server
+    }
+}

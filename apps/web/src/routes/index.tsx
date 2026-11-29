@@ -1,11 +1,1435 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState, useEffect, useMemo } from "react";
 
-export const Route = createFileRoute("/")({ component: Home });
+export const Route = createFileRoute("/")({
+  component: LandingPage,
+});
 
-function Home() {
-	return (
-		<div>
-			<p>hello world!</p>
-		</div>
-	);
+// --- CRISP INLINE GEOMETRIC SVG ICONS (ZERO EMOJIS, HIGH-DPI) ---
+
+function FlameMark({ className = "w-7 h-7" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 28 28"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="flameGrad" x1="6" y1="2" x2="22" y2="26" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFA07A" />
+          <stop offset="40%" stopColor="#FF6B35" />
+          <stop offset="100%" stopColor="#D9381E" />
+        </linearGradient>
+        <linearGradient id="flameCore" x1="14" y1="12" x2="14" y2="22" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
+          <stop offset="100%" stopColor="#FFA07A" stopOpacity="0.6" />
+        </linearGradient>
+      </defs>
+      {/* Precision Cut Flame Geometry */}
+      <path
+        d="M14 2.5C14 2.5 17.5 7.5 17.5 11C17.5 12.3 17 13.5 16.2 14.4C18.8 14 21.5 16.2 21.5 19C21.5 22.8 18.2 25.5 14 25.5C9.8 25.5 6.5 22.8 6.5 19C6.5 15 9.7 11.5 11.4 8.7C12.5 6.9 14 4.8 14 2.5Z"
+        fill="url(#flameGrad)"
+      />
+      <path
+        d="M14 13C14.8 14.5 16.2 16.5 16.2 18.5C16.2 19.8 15.2 20.8 14 20.8C12.8 20.8 11.8 19.8 11.8 18.5C11.8 16.5 13.2 14.5 14 13Z"
+        fill="url(#flameCore)"
+      />
+    </svg>
+  );
+}
+
+function ChevronRight({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M6 3.5L10.5 8L6 12.5" />
+    </svg>
+  );
+}
+
+function PlayIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+      <path d="M4 2.5V13.5L13.5 8L4 2.5Z" />
+    </svg>
+  );
+}
+
+function PauseIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+      <path d="M4 3H6.5V13H4V3ZM9.5 3H12V13H9.5V3Z" />
+    </svg>
+  );
+}
+
+function FilmIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect width="20" height="20" x="2" y="2" rx="2.18" ry="2.18" />
+      <line x1="7" x2="7" y1="2" y2="22" />
+      <line x1="17" x2="17" y1="2" y2="22" />
+      <line x1="2" x2="22" y1="12" y2="12" />
+      <line x1="2" x2="7" y1="7" y2="7" />
+      <line x1="2" x2="7" y1="17" y2="17" />
+      <line x1="17" x2="22" y1="17" y2="17" />
+      <line x1="17" x2="22" y1="7" y2="7" />
+    </svg>
+  );
+}
+
+function SlidersIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <line x1="4" x2="4" y1="21" y2="14" />
+      <line x1="4" x2="4" y1="10" y2="3" />
+      <line x1="12" x2="12" y1="21" y2="12" />
+      <line x1="12" x2="12" y1="8" y2="3" />
+      <line x1="20" x2="20" y1="21" y2="16" />
+      <line x1="20" x2="20" y1="12" y2="3" />
+      <line x1="1" x2="7" y1="14" y2="14" />
+      <line x1="9" x2="15" y1="8" y2="8" />
+      <line x1="17" x2="23" y1="16" y2="16" />
+    </svg>
+  );
+}
+
+function LayersIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <polygon points="12 2 2 7 12 12 22 7 12 2" />
+      <polyline points="2 17 12 22 22 17" />
+      <polyline points="2 12 12 17 22 12" />
+    </svg>
+  );
+}
+
+function CpuIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect width="16" height="16" x="4" y="4" rx="2" />
+      <rect width="6" height="6" x="9" y="9" rx="1" />
+      <path d="M15 2v2M9 2v2M20 15h2M20 9h2M9 20v2M15 20v2M2 9h2M2 15h2" />
+    </svg>
+  );
+}
+
+function AudioIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 10v4M6 7v10M9 4v16M12 2v20M15 5v14M18 8v8M21 11v2" />
+    </svg>
+  );
+}
+
+function ShieldCheckIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+      <path d="m9 12 2 2 4-4" />
+    </svg>
+  );
+}
+
+function CodeIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <polyline points="16 18 22 12 16 6" />
+      <polyline points="8 6 2 12 8 18" />
+    </svg>
+  );
+}
+
+function SplitScreenIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect width="18" height="18" x="3" y="3" rx="2" />
+      <line x1="12" x2="12" y1="3" y2="21" />
+    </svg>
+  );
+}
+
+function SubtitlesIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect width="20" height="15" x="2" y="4.5" rx="2" />
+      <path d="M7 15h4M15 15h2M7 11h10" />
+    </svg>
+  );
+}
+
+function TvIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect width="20" height="14" x="2" y="3" rx="2" />
+      <line x1="8" x2="16" y1="21" y2="21" />
+      <line x1="12" x2="12" y1="17" y2="21" />
+    </svg>
+  );
+}
+
+function SmartphoneIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect width="14" height="20" x="5" y="2" rx="2" ry="2" />
+      <line x1="12" x2="12.01" y1="18" y2="18" />
+    </svg>
+  );
+}
+
+function ScissorsIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="6" cy="6" r="3" />
+      <circle cx="6" cy="18" r="3" />
+      <line x1="20" x2="8.12" y1="4" y2="15.88" />
+      <line x1="14.47" x2="20" y1="14.48" y2="20" />
+      <line x1="8.12" x2="12" y1="8.12" y2="12" />
+    </svg>
+  );
+}
+
+function CompassIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" />
+      <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+    </svg>
+  );
+}
+
+// --- DATA STRUCTURES ---
+
+interface TemplatePreset {
+  id: string;
+  name: string;
+  badge: string;
+  resolution: string;
+  fps: string;
+  aspectRatio: string;
+  accent: string;
+  description: string;
+  features: string[];
+}
+
+const TEMPLATE_PRESETS: TemplatePreset[] = [
+  {
+    id: "shorts_9_16",
+    name: "TikTok / Reels 9:16 Shorts",
+    badge: "Mobile Native",
+    resolution: "1080x1920",
+    fps: "60 fps",
+    aspectRatio: "9:16 Vertical",
+    accent: "#FF6B35",
+    description: "Vertical frame geometry with safe-zone overlays, speech-to-text kinetic captions, dynamic zoom cuts, and high-engagement subtitle animations.",
+    features: [
+      "1080x1920 9:16 Portrait Safe Zones",
+      "60fps Fluid Framerate Pipeline",
+      "On-Device Kinetic Subtitles & Pop-ins",
+      "Instant MP4/WebM Export (< 5 sec)"
+    ]
+  },
+  {
+    id: "youtube_16_9",
+    name: "YouTube 16:9 Cinema",
+    badge: "UHD Production",
+    resolution: "3840x2160 (4K)",
+    fps: "60 fps / 24 fps",
+    aspectRatio: "16:9 Cinema",
+    accent: "#1D9BF0",
+    description: "Ultra-high-definition widescreen timeline with multi-cam sync, 3D LUT photometric color transform, chapter markers, and cinema sound staging.",
+    features: [
+      "3840x2160 4K Rec.709 Photometric Grade",
+      "Multi-Track Nested Video Sequences",
+      "3D LUT Color Science & Wheels",
+      "AV1 Hardware Encode Acceleration"
+    ]
+  },
+  {
+    id: "podcast_split",
+    name: "Podcast Split Screen",
+    badge: "Multi-Cam Audio",
+    resolution: "1920x1080 / 4K",
+    fps: "30 fps",
+    aspectRatio: "Dynamic Split",
+    accent: "#00BA7C",
+    description: "Automated speaker layout switches, live reactive audio waveform visualizer, loudness normalization to -16 LUFS, and stereo dialogue mastering.",
+    features: [
+      "Automated Multi-Cam Speaker Switching",
+      "Realtime Reactive Audio Waveforms",
+      "Stereo Mastering & -16 LUFS Limiter",
+      "Individual Host & Guest Audio Stems"
+    ]
+  },
+  {
+    id: "kinetic_captions",
+    name: "Subtitles & Kinetic Captions",
+    badge: "AI Transcription",
+    resolution: "Universal Canvas",
+    fps: "60 fps",
+    aspectRatio: "Responsive",
+    accent: "#A855F7",
+    description: "On-device speech recognition generating frame-accurate SRT/VTT with customizable typography, pop-in transforms, and highlight keyframes.",
+    features: [
+      "Zero-Upload Local Whisper Model",
+      "Word-by-Word Highlight Animation",
+      "Custom Bezier Keyframe Curves",
+      "Multi-Language Export (SRT / VTT)"
+    ]
+  }
+];
+
+interface ArtCraftEngine {
+  id: string;
+  crate: string;
+  name: string;
+  role: string;
+  memoryMb: number;
+  description: string;
+  capabilities: string[];
+}
+
+const ARTCRAFT_ENGINES: ArtCraftEngine[] = [
+  {
+    id: "quant-film",
+    crate: "filmcraft-core",
+    name: "Quant Film",
+    role: "TIMELINE_CORE",
+    memoryMb: 2048,
+    description: "Multi-track frame compositing, optical flow re-timing, alpha blending, and 120,000 tick/second integer-time frame arithmetic.",
+    capabilities: ["Multi-Track Blending", "120k Ticks/Sec Frame Math", "Optical Flow Interpolation"]
+  },
+  {
+    id: "quant-light",
+    crate: "lightcraft-core",
+    name: "Quant Light",
+    role: "COLOR_PIPELINE",
+    memoryMb: 1024,
+    description: "Photometric color grading, 3D LUT (.cube) tetrahedral interpolation, ASC-CDL, HDR curves, and ACES color science.",
+    capabilities: ["3D LUT Tetrahedral Interpolation", "Lift / Gamma / Gain Wheels", "ACES Color Space"]
+  },
+  {
+    id: "quant-sound",
+    crate: "soundcraft-core",
+    name: "Quant Sound",
+    role: "AUDIO_DSP",
+    memoryMb: 1024,
+    description: "32-bit float audio DSP, 8-band parametric EQ, multi-band lookahead limiter, pitch-preserved speed retiming, and EBU R128 LUFS metering.",
+    capabilities: ["32-Bit Float Audio Worklet", "8-Band Parametric EQ", "LUFS Loudness Normalization"]
+  },
+  {
+    id: "quant-motion",
+    crate: "effectcraft-core",
+    name: "Quant Motion",
+    role: "VIDEO_EFFECT",
+    memoryMb: 2048,
+    description: "Procedural keyframe physics, spring kinematics, particle simulations, spatial warp, and GPU motion blur shaders.",
+    capabilities: ["Spring Dynamics Engine", "GPU Compute Shader Effects", "Multi-Axis Motion Blur"]
+  },
+  {
+    id: "quant-animate",
+    crate: "anicraft-core",
+    name: "Quant Animate",
+    role: "VIDEO_EFFECT",
+    memoryMb: 1024,
+    description: "Skeletal 2D deformation, inverse kinematics, vector tweening, morph targets, and native Lottie JSON runtime playback.",
+    capabilities: ["Skeletal 2D Deformation", "Inverse Kinematics", "Lottie Vector Runtime"]
+  },
+  {
+    id: "quant-photo",
+    crate: "photocraft-core",
+    name: "Quant Photo",
+    role: "GRAPHIC_OVERLAY",
+    memoryMb: 1024,
+    description: "High-bit-depth raster manipulation, RAW demosaicing, frequency separation, and nondestructive overlay masking.",
+    capabilities: ["16-bit Float Raster Engine", "Nondestructive Layer Masks", "Texture Synthesis"]
+  },
+  {
+    id: "quant-vector",
+    crate: "vectorcraft-core",
+    name: "Quant Vector",
+    role: "GRAPHIC_OVERLAY",
+    memoryMb: 512,
+    description: "Infinite-resolution cubic Bezier geometry, boolean path operations, SVG rasterization, and kinetic title extrusion.",
+    capabilities: ["Cubic Bezier Math", "Boolean Path Operations", "Hardware SVG Rasterizer"]
+  },
+  {
+    id: "quant-design",
+    crate: "figcraft-core",
+    name: "Quant Design",
+    role: "GRAPHIC_OVERLAY",
+    memoryMb: 512,
+    description: "Design token compilation, auto-layout constraints, responsive lower-thirds, and dynamic branding card generators.",
+    capabilities: ["Obsidian Design Tokens", "Auto-Layout Framing", "Dynamic Lower-Thirds"]
+  },
+  {
+    id: "quant-publish",
+    crate: "designcraft-core",
+    name: "Quant Publish",
+    role: "EXPORT_MATRIX",
+    memoryMb: 1024,
+    description: "Batch headless rendering, multi-aspect-ratio matrix delivery (16:9, 9:16, 1:1, 4:5), and metadata injection.",
+    capabilities: ["Batch Render Queue", "Multi-Aspect Matrix Delivery", "Hardware WebCodecs Export"]
+  },
+  {
+    id: "quant-cad",
+    crate: "cadcraft-core",
+    name: "Quant CAD",
+    role: "3D_PIPELINE",
+    memoryMb: 1024,
+    description: "Parametric boundary representations, geometric constraints, STEP/STL 3D overlays, and depth-buffer compositing.",
+    capabilities: ["Parametric B-Rep Solids", "STEP / STL Mesh Parsing", "Depth-Buffer Video Blending"]
+  }
+];
+
+// --- MAIN LANDING PAGE COMPONENT ---
+
+function LandingPage() {
+  const [selectedTemplate, setSelectedTemplate] = useState<string>("shorts_9_16");
+  const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const [currentFrame, setCurrentFrame] = useState<number>(5058); // 00:01:24:18
+  const [activeInspectorTab, setActiveInspectorTab] = useState<"color" | "transform" | "audio">("color");
+  const [selectedEngineCategory, setSelectedEngineCategory] = useState<string>("ALL");
+
+  // Playhead auto-scrub loop for interactive preview
+  useEffect(() => {
+    if (!isPlaying) return;
+    const interval = setInterval(() => {
+      setCurrentFrame((prev) => (prev >= 6400 ? 4600 : prev + 2));
+    }, 33);
+    return () => clearInterval(interval);
+  }, [isPlaying]);
+
+  const formattedTimecode = useMemo(() => {
+    const fps = 60;
+    const totalSeconds = Math.floor(currentFrame / fps);
+    const frames = currentFrame % fps;
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    return `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}:${frames.toString().padStart(2, "0")}`;
+  }, [currentFrame]);
+
+  const filteredEngines = useMemo(() => {
+    if (selectedEngineCategory === "ALL") return ARTCRAFT_ENGINES;
+    if (selectedEngineCategory === "TIMELINE") {
+      return ARTCRAFT_ENGINES.filter((e) => e.role === "TIMELINE_CORE" || e.role === "VIDEO_EFFECT");
+    }
+    if (selectedEngineCategory === "COLOR_AUDIO") {
+      return ARTCRAFT_ENGINES.filter((e) => e.role === "COLOR_PIPELINE" || e.role === "AUDIO_DSP");
+    }
+    if (selectedEngineCategory === "GRAPHICS_3D") {
+      return ARTCRAFT_ENGINES.filter((e) => e.role === "GRAPHIC_OVERLAY" || e.role === "3D_PIPELINE" || e.role === "EXPORT_MATRIX");
+    }
+    return ARTCRAFT_ENGINES;
+  }, [selectedEngineCategory]);
+
+  return (
+    <div className="min-h-screen bg-[#000000] text-[#EFF3F4] selection:bg-[#FF6B35] selection:text-white font-sans overflow-x-hidden">
+      {/* BACKGROUND LUXURY AMBIENCE */}
+      <div className="fixed inset-0 pointer-events-none z-0">
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1100px] h-[550px] bg-gradient-to-b from-[#FF6B35]/12 via-[#1D9BF0]/5 to-transparent blur-3xl opacity-75" />
+        <div className="absolute top-[800px] right-0 w-[600px] h-[600px] bg-[#1D9BF0]/5 blur-3xl rounded-full" />
+        <div className="absolute top-[1600px] left-0 w-[700px] h-[700px] bg-[#FF6B35]/5 blur-3xl rounded-full" />
+      </div>
+
+      {/* --- 1. HEADER BAR --- */}
+      <header className="sticky top-0 z-50 backdrop-blur-xl bg-[#000000]/85 border-b border-[#2F3336]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+          {/* Brand Mark + Title */}
+          <Link to="/" className="flex items-center gap-3 group">
+            <div className="p-1 rounded-lg bg-[#16181C] border border-[#2F3336] group-hover:border-[#FF6B35]/60 transition-colors shadow-[0_0_15px_rgba(255,107,53,0.15)]">
+              <FlameMark className="w-6 h-6" />
+            </div>
+            <div className="flex flex-col">
+              <div className="flex items-center gap-2">
+                <span className="font-heading font-black tracking-tight text-lg text-[#EFF3F4] group-hover:text-white transition-colors">
+                  QuantCooks
+                </span>
+                <span className="px-1.5 py-0.5 rounded text-[10px] font-mono tracking-wider bg-[#16181C] border border-[#2F3336] text-[#71767B]">
+                  v0.3.0
+                </span>
+              </div>
+              <span className="text-[10px] text-[#71767B] font-mono -mt-1 hidden sm:inline">
+                Sovereign NLE Studio
+              </span>
+            </div>
+          </Link>
+
+          {/* Navigation Links */}
+          <nav className="hidden md:flex items-center gap-7 text-xs font-medium text-[#71767B]">
+            <a href="#features" className="hover:text-[#EFF3F4] transition-colors">
+              Features
+            </a>
+            <a href="#templates" className="hover:text-[#EFF3F4] transition-colors">
+              Templates
+            </a>
+            <a href="#timeline-showcase" className="hover:text-[#EFF3F4] transition-colors">
+              Timeline
+            </a>
+            <a href="#engines" className="hover:text-[#EFF3F4] transition-colors">
+              ArtCraft Engines
+            </a>
+            <a href="#export-pipeline" className="hover:text-[#EFF3F4] transition-colors">
+              Export
+            </a>
+            <a href="#architecture" className="hover:text-[#EFF3F4] transition-colors">
+              Docs
+            </a>
+          </nav>
+
+          {/* Action / Primary Pill */}
+          <div className="flex items-center gap-3">
+            <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#16181C] border border-[#2F3336] text-[11px] font-mono text-[#71767B]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#00BA7C] animate-pulse" />
+              <span>QuantStudio :4260</span>
+            </div>
+
+            <Link
+              to="/editor"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FF6B35] hover:bg-[#ff7b4b] text-white text-xs font-semibold shadow-[0_0_20px_rgba(255,107,53,0.35)] transition-all hover:scale-[1.02] active:scale-[0.98]"
+            >
+              <span>Open Editor</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {/* --- 2. HERO SECTION --- */}
+      <section className="relative z-10 pt-20 pb-24 px-4 sm:px-6 lg:px-8 text-center max-w-7xl mx-auto">
+        {/* Release Pill Badge */}
+        <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#16181C] border border-[#2F3336] shadow-inner mb-8 text-xs font-mono text-[#EFF3F4] animate-fade-in">
+          <span className="w-2 h-2 rounded-full bg-[#FF6B35] animate-pulse" />
+          <span className="text-[#EFF3F4]">QuantOS Creative Suite</span>
+          <span className="text-[#71767B]">·</span>
+          <span className="text-[#FF6B35] font-semibold">Sovereign Video Editor v0.3.0</span>
+        </div>
+
+        {/* Hero Headline */}
+        <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-[#EFF3F4] max-w-5xl mx-auto leading-[1.08] mb-6 font-heading">
+          Edit, Grade & Render{" "}
+          <span className="bg-gradient-to-r from-[#FF6B35] via-[#FF854D] to-[#FFA07A] bg-clip-text text-transparent">
+            Without Limits.
+          </span>
+        </h1>
+
+        {/* Hero Subtitle */}
+        <p className="text-base sm:text-xl text-[#71767B] max-w-3xl mx-auto leading-relaxed mb-10 font-normal">
+          Professional multi-track timeline, WebCodecs hardware acceleration, 10 ArtCraft Rust/WASM engines, and zero cloud lock-in.
+        </p>
+
+        {/* Dual Primary CTAs */}
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-md mx-auto mb-16">
+          <Link
+            to="/editor"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-full bg-[#FF6B35] hover:bg-[#ff7b4b] text-white text-sm font-semibold shadow-[0_0_30px_rgba(255,107,53,0.4)] transition-all hover:scale-[1.02] active:scale-[0.98]"
+          >
+            <PlayIcon className="w-4 h-4 fill-current" />
+            <span>Launch Editor</span>
+            <ChevronRight className="w-4 h-4 ml-0.5" />
+          </Link>
+
+          <a
+            href="#templates"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#16181C] hover:bg-[#202327] border border-[#2F3336] hover:border-[#71767B] text-[#EFF3F4] text-sm font-medium transition-all"
+          >
+            <LayersIcon className="w-4 h-4 text-[#1D9BF0]" />
+            <span>Explore Templates</span>
+          </a>
+        </div>
+
+        {/* Metrics & Architecture Badges */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-4xl mx-auto pt-6 border-t border-[#2F3336]/60 text-left">
+          <div className="p-3.5 rounded-xl bg-[#16181C]/60 border border-[#2F3336]/70">
+            <div className="text-[#FF6B35] font-mono text-xs font-semibold">120,000 Ticks/Sec</div>
+            <div className="text-[#EFF3F4] text-sm font-medium">Integer Precision</div>
+            <div className="text-[11px] text-[#71767B]">Sub-frame exact audio/video sync</div>
+          </div>
+          <div className="p-3.5 rounded-xl bg-[#16181C]/60 border border-[#2F3336]/70">
+            <div className="text-[#1D9BF0] font-mono text-xs font-semibold">WebCodecs GPU</div>
+            <div className="text-[#EFF3F4] text-sm font-medium">Zero-Copy Preview</div>
+            <div className="text-[11px] text-[#71767B]">Hardware decoded AV1, VP9 & H.264</div>
+          </div>
+          <div className="p-3.5 rounded-xl bg-[#16181C]/60 border border-[#2F3336]/70">
+            <div className="text-[#00BA7C] font-mono text-xs font-semibold">10 WASM Engines</div>
+            <div className="text-[#EFF3F4] text-sm font-medium">Sovereign ArtCraft</div>
+            <div className="text-[11px] text-[#71767B]">Sandboxed isolated worker threads</div>
+          </div>
+          <div className="p-3.5 rounded-xl bg-[#16181C]/60 border border-[#2F3336]/70">
+            <div className="text-[#A855F7] font-mono text-xs font-semibold">0% GPL Contamination</div>
+            <div className="text-[#EFF3F4] text-sm font-medium">Pure Permissive</div>
+            <div className="text-[11px] text-[#71767B]">MIT & Dynamic LGPL-2.1 media harness</div>
+          </div>
+        </div>
+      </section>
+
+      {/* --- 3. QUICK START TEMPLATE SELECTOR (INTERACTIVE CARDS) --- */}
+      <section id="templates" className="relative z-10 py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div className="text-center max-w-3xl mx-auto mb-14">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#16181C] border border-[#2F3336] text-xs font-mono text-[#1D9BF0] mb-3">
+            <LayersIcon className="w-3.5 h-3.5" />
+            <span>Instant Production Workflows</span>
+          </div>
+          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#EFF3F4] font-heading">
+            Quick Start Template Selector
+          </h2>
+          <p className="mt-3 text-sm sm:text-base text-[#71767B]">
+            Tap any production blueprint to launch the editor with pre-configured timelines, canvas bounds, framerates, and color transforms.
+          </p>
+        </div>
+
+        {/* 4 Interactive Template Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          {TEMPLATE_PRESETS.map((tmpl) => {
+            const isSelected = selectedTemplate === tmpl.id;
+            return (
+              <div
+                key={tmpl.id}
+                onClick={() => setSelectedTemplate(tmpl.id)}
+                className={`group flex flex-col justify-between p-5 rounded-2xl bg-[#16181C] border transition-all duration-300 cursor-pointer relative overflow-hidden ${
+                  isSelected
+                    ? "border-[#FF6B35] shadow-[0_0_25px_rgba(255,107,53,0.2)] bg-[#16181C]"
+                    : "border-[#2F3336] hover:border-[#3E4247] hover:bg-[#1a1d22]"
+                }`}
+              >
+                {/* Accent top gradient stripe */}
+                <div
+                  className="absolute top-0 left-0 right-0 h-1 transition-opacity"
+                  style={{ backgroundColor: tmpl.accent, opacity: isSelected ? 1 : 0.4 }}
+                />
+
+                <div>
+                  {/* Top Bar of Card */}
+                  <div className="flex items-center justify-between mb-4">
+                    <span
+                      className="px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold"
+                      style={{ backgroundColor: `${tmpl.accent}18`, color: tmpl.accent }}
+                    >
+                      {tmpl.badge}
+                    </span>
+                    <span className="text-[11px] font-mono text-[#71767B]">{tmpl.aspectRatio}</span>
+                  </div>
+
+                  {/* Title & Resolution */}
+                  <h3 className="text-lg font-bold text-[#EFF3F4] group-hover:text-white transition-colors mb-1 font-heading">
+                    {tmpl.name}
+                  </h3>
+                  <div className="flex items-center gap-2 mb-3 text-xs font-mono text-[#71767B]">
+                    <span className="text-[#EFF3F4] font-medium">{tmpl.resolution}</span>
+                    <span>·</span>
+                    <span style={{ color: tmpl.accent }}>{tmpl.fps}</span>
+                  </div>
+
+                  <p className="text-xs text-[#71767B] leading-relaxed mb-5">
+                    {tmpl.description}
+                  </p>
+
+                  {/* Feature checklist */}
+                  <div className="space-y-1.5 mb-6 pt-3 border-t border-[#2F3336]/60">
+                    {tmpl.features.map((feat, idx) => (
+                      <div key={idx} className="flex items-start gap-2 text-[11px] text-[#EFF3F4]/90">
+                        <div
+                          className="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0"
+                          style={{ backgroundColor: tmpl.accent }}
+                        />
+                        <span>{feat}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Direct Launch Button */}
+                <Link
+                  to="/editor"
+                  search={{ template: tmpl.id } as any}
+                  className={`w-full py-2.5 px-4 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all ${
+                    isSelected
+                      ? "bg-[#FF6B35] text-white shadow-[0_0_15px_rgba(255,107,53,0.3)] hover:bg-[#ff7b4b]"
+                      : "bg-[#202327] text-[#EFF3F4] hover:bg-[#26292E] border border-[#2F3336]"
+                  }`}
+                >
+                  <span>Launch Preset</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* --- 4. INTERACTIVE 4-PANEL PREVIEW SHOWCASE --- */}
+      <section id="timeline-showcase" className="relative z-10 py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div className="text-center max-w-3xl mx-auto mb-12">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#16181C] border border-[#2F3336] text-xs font-mono text-[#FF6B35] mb-3">
+            <FilmIcon className="w-3.5 h-3.5" />
+            <span>Studio Architecture</span>
+          </div>
+          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#EFF3F4] font-heading">
+            The Sovereign 4-Panel NLE Editor
+          </h2>
+          <p className="mt-3 text-sm sm:text-base text-[#71767B]">
+            Interactive mock of the production editing studio: Media Browser, 4K Viewport, Color/DSP Inspector, and Multi-Track Timeline.
+          </p>
+        </div>
+
+        {/* THE 4-PANEL WORKSPACE CONTAINER */}
+        <div className="rounded-2xl bg-[#000000] border border-[#2F3336] shadow-[0_20px_50px_rgba(0,0,0,0.8)] overflow-hidden">
+          {/* Top Window Bar */}
+          <div className="h-10 bg-[#16181C] border-b border-[#2F3336] px-4 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-1.5">
+                <div className="w-2.5 h-2.5 rounded-full bg-[#F91880]/80" />
+                <div className="w-2.5 h-2.5 rounded-full bg-[#F59E0B]/80" />
+                <div className="w-2.5 h-2.5 rounded-full bg-[#00BA7C]/80" />
+              </div>
+              <div className="h-4 w-px bg-[#2F3336]" />
+              <div className="flex items-center gap-2 text-xs font-mono text-[#EFF3F4]">
+                <FlameMark className="w-4 h-4" />
+                <span className="font-semibold">QuantCooks Studio</span>
+                <span className="text-[#71767B]">·</span>
+                <span className="text-[#71767B]">Sovereign_Commercial_4K_Cut.qproj</span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <div className="hidden sm:flex items-center gap-2 px-2 py-0.5 rounded bg-[#202327] border border-[#2F3336] text-[10px] font-mono text-[#00BA7C]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#00BA7C] animate-pulse" />
+                <span>WebCodecs AV1 HW-ACCEL</span>
+              </div>
+              <div className="text-xs font-mono text-[#FF6B35] font-semibold">
+                {formattedTimecode}
+              </div>
+              <Link
+                to="/editor"
+                className="px-2.5 py-1 rounded bg-[#FF6B35] hover:bg-[#ff7b4b] text-white text-[11px] font-medium transition-colors"
+              >
+                Enter Fullscreen Editor
+              </Link>
+            </div>
+          </div>
+
+          {/* Top Half: 3 Column Panels (Browser, Preview, Inspector) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 border-b border-[#2F3336] min-h-[380px]">
+            {/* PANEL 1: BROWSER (3 cols) */}
+            <div className="lg:col-span-3 bg-[#16181C] border-b lg:border-b-0 lg:border-r border-[#2F3336] p-3 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between pb-2 border-b border-[#2F3336]/60 mb-3">
+                  <span className="text-xs font-semibold text-[#EFF3F4] uppercase tracking-wider font-mono">
+                    Media Browser
+                  </span>
+                  <span className="text-[10px] text-[#71767B] font-mono">6 Assets</span>
+                </div>
+
+                <div className="flex gap-1.5 mb-3">
+                  <button className="px-2 py-1 rounded bg-[#202327] text-[10px] font-mono text-[#EFF3F4] border border-[#2F3336]">
+                    All Files
+                  </button>
+                  <button className="px-2 py-1 rounded bg-transparent text-[10px] font-mono text-[#71767B] hover:text-[#EFF3F4]">
+                    4K Video
+                  </button>
+                  <button className="px-2 py-1 rounded bg-transparent text-[10px] font-mono text-[#71767B] hover:text-[#EFF3F4]">
+                    Audio
+                  </button>
+                </div>
+
+                {/* Media Item Rows */}
+                <div className="space-y-1.5">
+                  <div className="p-2 rounded-lg bg-[#202327]/80 border border-[#2F3336] flex items-center justify-between hover:border-[#1D9BF0] transition-colors">
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 rounded bg-[#1D9BF0]/20 flex items-center justify-center text-[#1D9BF0]">
+                        <FilmIcon className="w-4 h-4" />
+                      </div>
+                      <div className="text-left">
+                        <div className="text-[11px] font-medium text-[#EFF3F4]">A-Roll_01_Cinematic.mov</div>
+                        <div className="text-[9px] text-[#71767B] font-mono">3840x2160 · 60fps · ProRes 422</div>
+                      </div>
+                    </div>
+                    <span className="text-[10px] font-mono text-[#71767B]">02:14</span>
+                  </div>
+
+                  <div className="p-2 rounded-lg bg-[#202327]/50 border border-[#2F3336] flex items-center justify-between hover:border-[#1D9BF0] transition-colors">
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 rounded bg-[#1D9BF0]/20 flex items-center justify-center text-[#1D9BF0]">
+                        <FilmIcon className="w-4 h-4" />
+                      </div>
+                      <div className="text-left">
+                        <div className="text-[11px] font-medium text-[#EFF3F4]">B-Roll_Drone_Volcano.mp4</div>
+                        <div className="text-[9px] text-[#71767B] font-mono">3840x2160 · 60fps · AV1</div>
+                      </div>
+                    </div>
+                    <span className="text-[10px] font-mono text-[#71767B]">00:48</span>
+                  </div>
+
+                  <div className="p-2 rounded-lg bg-[#202327]/50 border border-[#2F3336] flex items-center justify-between hover:border-[#00BA7C] transition-colors">
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 rounded bg-[#00BA7C]/20 flex items-center justify-center text-[#00BA7C]">
+                        <AudioIcon className="w-4 h-4" />
+                      </div>
+                      <div className="text-left">
+                        <div className="text-[11px] font-medium text-[#EFF3F4]">Host_Mic_Boom.wav</div>
+                        <div className="text-[9px] text-[#71767B] font-mono">48 kHz · 24-bit · Mono</div>
+                      </div>
+                    </div>
+                    <span className="text-[10px] font-mono text-[#71767B]">03:10</span>
+                  </div>
+
+                  <div className="p-2 rounded-lg bg-[#202327]/50 border border-[#2F3336] flex items-center justify-between hover:border-[#FF6B35] transition-colors">
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 rounded bg-[#FF6B35]/20 flex items-center justify-center text-[#FF6B35]">
+                        <SubtitlesIcon className="w-4 h-4" />
+                      </div>
+                      <div className="text-left">
+                        <div className="text-[11px] font-medium text-[#EFF3F4]">Auto_Captions_En.srt</div>
+                        <div className="text-[9px] text-[#71767B] font-mono">Whisper On-Device · 142 Tokens</div>
+                      </div>
+                    </div>
+                    <span className="text-[10px] font-mono text-[#71767B]">02:14</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Import Action */}
+              <div className="pt-3 border-t border-[#2F3336]/60">
+                <button className="w-full py-1.5 px-3 rounded-lg bg-[#202327] hover:bg-[#26292E] border border-[#2F3336] text-[11px] font-mono text-[#EFF3F4] flex items-center justify-center gap-2">
+                  <span>+ Import Local Files</span>
+                </button>
+              </div>
+            </div>
+
+            {/* PANEL 2: PREVIEW MONITOR (6 cols) */}
+            <div className="lg:col-span-6 bg-[#000000] p-4 flex flex-col justify-between items-center relative">
+              {/* Monitor Top Toolbar */}
+              <div className="w-full flex items-center justify-between text-[11px] font-mono text-[#71767B] pb-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-[#EFF3F4] font-semibold">VIEWPORT 1</span>
+                  <span className="text-[#2F3336]">|</span>
+                  <span>3840 x 2160 (16:9)</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-[#00BA7C]">60.00 FPS</span>
+                  <span>·</span>
+                  <span>100% Fit</span>
+                </div>
+              </div>
+
+              {/* Screen Canvas Area */}
+              <div className="w-full aspect-video rounded-xl bg-[#0B0D0E] border border-[#2F3336] relative flex flex-col items-center justify-center overflow-hidden shadow-inner group">
+                {/* Visual Viewport Mockup Content */}
+                <div className="absolute inset-0 bg-gradient-to-tr from-[#16181C] via-[#0D1117] to-[#1F2937] flex items-center justify-center">
+                  {/* Rule of Thirds subtle lines */}
+                  <div className="absolute inset-0 grid grid-cols-3 grid-rows-3 pointer-events-none opacity-20">
+                    <div className="border-r border-b border-white/40" />
+                    <div className="border-r border-b border-white/40" />
+                    <div className="border-b border-white/40" />
+                    <div className="border-r border-b border-white/40" />
+                    <div className="border-r border-b border-white/40" />
+                    <div className="border-b border-white/40" />
+                    <div className="border-r border-white/40" />
+                    <div className="border-r border-white/40" />
+                    <div />
+                  </div>
+
+                  {/* Dynamic Visual Mock Graphic */}
+                  <div className="text-center z-10 p-6">
+                    <div className="inline-block px-3 py-1 rounded-full bg-[#000000]/70 border border-[#FF6B35]/50 backdrop-blur-md text-[11px] font-mono text-[#FF6B35] mb-3">
+                      Sovereign Creative Engine Active
+                    </div>
+                    <div className="text-2xl sm:text-3xl font-black text-white tracking-tight font-heading">
+                      SOVEREIGN HORIZON 4K
+                    </div>
+                    <div className="text-xs text-[#1D9BF0] font-mono mt-1">
+                      Graded with Quant Light · Composite by Quant Film
+                    </div>
+                  </div>
+
+                  {/* Kinetic Subtitle Overlay Mockup */}
+                  <div className="absolute bottom-6 px-4 py-1.5 rounded-lg bg-black/80 border border-[#2F3336] text-xs font-semibold text-[#EFF3F4] tracking-wide">
+                    <span className="text-[#FF6B35]">"</span>Edit, grade, and render without cloud limits.
+                    <span className="text-[#FF6B35]">"</span>
+                  </div>
+                </div>
+
+                {/* Interactive Play Overlay Button on Hover */}
+                <button
+                  onClick={() => setIsPlaying(!isPlaying)}
+                  className="absolute p-4 rounded-full bg-[#FF6B35]/90 hover:bg-[#ff7b4b] text-white shadow-[0_0_30px_rgba(255,107,53,0.5)] transition-all transform hover:scale-110 z-20"
+                  aria-label={isPlaying ? "Pause Preview" : "Play Preview"}
+                >
+                  {isPlaying ? <PauseIcon className="w-6 h-6" /> : <PlayIcon className="w-6 h-6 ml-0.5" />}
+                </button>
+              </div>
+
+              {/* Monitor Bottom Playback Controls */}
+              <div className="w-full flex items-center justify-between pt-3">
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setCurrentFrame((f) => Math.max(0, f - 60))}
+                    className="p-1.5 rounded hover:bg-[#202327] text-[#71767B] hover:text-[#EFF3F4]"
+                    title="Back 1 Second"
+                  >
+                    -1s
+                  </button>
+                  <button
+                    onClick={() => setIsPlaying(!isPlaying)}
+                    className="p-1.5 rounded bg-[#202327] hover:bg-[#2F3336] text-[#EFF3F4]"
+                    title={isPlaying ? "Pause" : "Play"}
+                  >
+                    {isPlaying ? <PauseIcon className="w-4 h-4" /> : <PlayIcon className="w-4 h-4" />}
+                  </button>
+                  <button
+                    onClick={() => setCurrentFrame((f) => f + 60)}
+                    className="p-1.5 rounded hover:bg-[#202327] text-[#71767B] hover:text-[#EFF3F4]"
+                    title="Forward 1 Second"
+                  >
+                    +1s
+                  </button>
+                </div>
+
+                <div className="font-mono text-xs text-[#EFF3F4] bg-[#16181C] px-3 py-1 rounded border border-[#2F3336]">
+                  {formattedTimecode}
+                </div>
+
+                <div className="flex items-center gap-2 text-xs font-mono text-[#71767B]">
+                  <span>Rec.709</span>
+                  <span>·</span>
+                  <span className="text-[#FF6B35]">WebCodecs</span>
+                </div>
+              </div>
+            </div>
+
+            {/* PANEL 3: INSPECTOR (3 cols) */}
+            <div className="lg:col-span-3 bg-[#16181C] border-t lg:border-t-0 lg:border-l border-[#2F3336] p-3 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between pb-2 border-b border-[#2F3336]/60 mb-3">
+                  <span className="text-xs font-semibold text-[#EFF3F4] uppercase tracking-wider font-mono">
+                    Inspector
+                  </span>
+                  <span className="text-[10px] text-[#00BA7C] font-mono">Quant Light</span>
+                </div>
+
+                {/* Tabs */}
+                <div className="grid grid-cols-3 gap-1 mb-4">
+                  <button
+                    onClick={() => setActiveInspectorTab("color")}
+                    className={`py-1 rounded text-[10px] font-mono font-medium transition-colors ${
+                      activeInspectorTab === "color"
+                        ? "bg-[#202327] text-[#FF6B35] border border-[#2F3336]"
+                        : "text-[#71767B] hover:text-[#EFF3F4]"
+                    }`}
+                  >
+                    Color
+                  </button>
+                  <button
+                    onClick={() => setActiveInspectorTab("transform")}
+                    className={`py-1 rounded text-[10px] font-mono font-medium transition-colors ${
+                      activeInspectorTab === "transform"
+                        ? "bg-[#202327] text-[#1D9BF0] border border-[#2F3336]"
+                        : "text-[#71767B] hover:text-[#EFF3F4]"
+                    }`}
+                  >
+                    Transform
+                  </button>
+                  <button
+                    onClick={() => setActiveInspectorTab("audio")}
+                    className={`py-1 rounded text-[10px] font-mono font-medium transition-colors ${
+                      activeInspectorTab === "audio"
+                        ? "bg-[#202327] text-[#00BA7C] border border-[#2F3336]"
+                        : "text-[#71767B] hover:text-[#EFF3F4]"
+                    }`}
+                  >
+                    Audio
+                  </button>
+                </div>
+
+                {/* Inspector Tab Content */}
+                {activeInspectorTab === "color" && (
+                  <div className="space-y-3">
+                    <div className="text-[10px] font-mono text-[#71767B] flex justify-between">
+                      <span>3D LUT Grading</span>
+                      <span className="text-[#FF6B35]">Rec.709 Standard</span>
+                    </div>
+
+                    {/* Color Wheels Mockup */}
+                    <div className="grid grid-cols-3 gap-2 py-2">
+                      <div className="flex flex-col items-center">
+                        <div className="w-14 h-14 rounded-full border border-[#2F3336] bg-[#000000] relative flex items-center justify-center">
+                          <div className="w-2 h-2 rounded-full bg-[#1D9BF0] shadow-[0_0_8px_#1D9BF0]" />
+                        </div>
+                        <span className="text-[9px] font-mono text-[#71767B] mt-1">Lift (Shadows)</span>
+                      </div>
+                      <div className="flex flex-col items-center">
+                        <div className="w-14 h-14 rounded-full border border-[#2F3336] bg-[#000000] relative flex items-center justify-center">
+                          <div className="w-2 h-2 rounded-full bg-[#EFF3F4] shadow-[0_0_8px_#EFF3F4]" />
+                        </div>
+                        <span className="text-[9px] font-mono text-[#71767B] mt-1">Gamma (Mids)</span>
+                      </div>
+                      <div className="flex flex-col items-center">
+                        <div className="w-14 h-14 rounded-full border border-[#2F3336] bg-[#000000] relative flex items-center justify-center">
+                          <div className="w-2 h-2 rounded-full bg-[#FF6B35] shadow-[0_0_8px_#FF6B35]" />
+                        </div>
+                        <span className="text-[9px] font-mono text-[#71767B] mt-1">Gain (Highs)</span>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2 pt-2 border-t border-[#2F3336]/60">
+                      <div className="flex justify-between text-[11px] font-mono">
+                        <span className="text-[#71767B]">Temperature</span>
+                        <span className="text-[#EFF3F4]">5600 K</span>
+                      </div>
+                      <div className="w-full bg-[#202327] h-1.5 rounded-full overflow-hidden">
+                        <div className="bg-[#FF6B35] h-full w-[65%]" />
+                      </div>
+
+                      <div className="flex justify-between text-[11px] font-mono pt-1">
+                        <span className="text-[#71767B]">Saturation</span>
+                        <span className="text-[#EFF3F4]">108%</span>
+                      </div>
+                      <div className="w-full bg-[#202327] h-1.5 rounded-full overflow-hidden">
+                        <div className="bg-[#1D9BF0] h-full w-[54%]" />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {activeInspectorTab === "transform" && (
+                  <div className="space-y-3">
+                    <div className="p-2.5 rounded-lg bg-[#202327]/60 border border-[#2F3336] space-y-2 text-xs font-mono">
+                      <div className="flex justify-between">
+                        <span className="text-[#71767B]">Scale</span>
+                        <span className="text-[#EFF3F4]">100.0%</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-[#71767B]">Position X / Y</span>
+                        <span className="text-[#EFF3F4]">0.0 px / 0.0 px</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-[#71767B]">Rotation</span>
+                        <span className="text-[#EFF3F4]">0.00 deg</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-[#71767B]">Opacity</span>
+                        <span className="text-[#00BA7C]">100%</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {activeInspectorTab === "audio" && (
+                  <div className="space-y-3">
+                    <div className="p-2.5 rounded-lg bg-[#202327]/60 border border-[#2F3336] space-y-2 text-xs font-mono">
+                      <div className="flex justify-between">
+                        <span className="text-[#71767B]">Master Output</span>
+                        <span className="text-[#00BA7C]">-14.2 LUFS</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-[#71767B]">True Peak</span>
+                        <span className="text-[#EFF3F4]">-1.1 dBTP</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-[#71767B]">Speed Pitch Lock</span>
+                        <span className="text-[#1D9BF0]">Preserved</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Inspector Engine State Footer */}
+              <div className="pt-3 border-t border-[#2F3336]/60 text-[10px] font-mono text-[#71767B] flex justify-between">
+                <span>WASM 1024 MB</span>
+                <span className="text-[#00BA7C]">Ready</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Half: PANEL 4 - MULTI-TRACK TIMELINE */}
+          <div className="bg-[#16181C] p-4">
+            {/* Timeline Tools & Header */}
+            <div className="flex items-center justify-between pb-3 border-b border-[#2F3336] mb-3 text-xs font-mono">
+              <div className="flex items-center gap-2">
+                <button className="px-2.5 py-1 rounded bg-[#202327] border border-[#2F3336] text-[#EFF3F4] hover:bg-[#26292E] flex items-center gap-1.5">
+                  <ScissorsIcon className="w-3.5 h-3.5 text-[#FF6B35]" />
+                  <span>Split (C)</span>
+                </button>
+                <button className="px-2.5 py-1 rounded bg-[#202327] border border-[#2F3336] text-[#EFF3F4] hover:bg-[#26292E]">
+                  Ripple Edit
+                </button>
+                <button className="px-2.5 py-1 rounded bg-[#202327] border border-[#2F3336] text-[#EFF3F4] hover:bg-[#26292E]">
+                  Snapping
+                </button>
+              </div>
+
+              <div className="flex items-center gap-4 text-[#71767B]">
+                <div className="flex items-center gap-1.5">
+                  <span>Zoom:</span>
+                  <div className="w-20 bg-[#202327] h-1.5 rounded-full overflow-hidden">
+                    <div className="bg-[#FF6B35] h-full w-[45%]" />
+                  </div>
+                </div>
+                <span>Tracks: 5</span>
+              </div>
+            </div>
+
+            {/* Timeline Tracks Area */}
+            <div className="relative bg-[#0E1012] rounded-xl border border-[#2F3336] p-3 overflow-hidden select-none">
+              {/* Timeline Ruler Marks */}
+              <div className="h-6 border-b border-[#2F3336] flex items-center text-[10px] font-mono text-[#71767B] pl-20 relative">
+                <span className="w-16">00:00:00</span>
+                <span className="w-16">00:00:15</span>
+                <span className="w-16">00:00:30</span>
+                <span className="w-16">00:00:45</span>
+                <span className="w-16">00:01:00</span>
+                <span className="w-16">00:01:15</span>
+                <span className="w-16 text-[#FF6B35] font-semibold">00:01:30</span>
+                <span className="w-16">00:01:45</span>
+                <span className="w-16">00:02:00</span>
+              </div>
+
+              {/* Dynamic Playhead Scrubber Line */}
+              <div
+                className="absolute top-0 bottom-0 z-30 pointer-events-none transition-all duration-75"
+                style={{
+                  left: `calc(80px + ${Math.min(90, Math.max(0, (currentFrame - 4600) / 20))}%)`
+                }}
+              >
+                <div className="w-3 h-3 bg-[#FF6B35] -ml-1.5 rotate-45 rounded-xs shadow-[0_0_10px_#FF6B35]" />
+                <div className="w-px h-full bg-[#FF6B35] shadow-[0_0_8px_#FF6B35]" />
+              </div>
+
+              {/* TRACK 1: MOTION & VFX (V2) */}
+              <div className="flex items-center h-10 border-b border-[#2F3336]/40 text-xs font-mono">
+                <div className="w-20 text-[#A855F7] font-semibold text-[11px] shrink-0">
+                  V2 · Motion
+                </div>
+                <div className="flex-1 h-7 relative">
+                  <div className="absolute left-[15%] w-[35%] h-full rounded-md bg-[#A855F7]/25 border border-[#A855F7]/60 flex items-center px-2 text-[10px] text-[#EFF3F4] overflow-hidden">
+                    <span className="truncate">Kinetic Title · Bezier Pop-In</span>
+                  </div>
+                  <div className="absolute left-[55%] w-[25%] h-full rounded-md bg-[#A855F7]/25 border border-[#A855F7]/60 flex items-center px-2 text-[10px] text-[#EFF3F4] overflow-hidden">
+                    <span className="truncate">Lower Third Overlay</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* TRACK 2: MAIN VIDEO (V1) */}
+              <div className="flex items-center h-11 border-b border-[#2F3336]/40 text-xs font-mono">
+                <div className="w-20 text-[#1D9BF0] font-semibold text-[11px] shrink-0">
+                  V1 · Video
+                </div>
+                <div className="flex-1 h-8 relative">
+                  <div className="absolute left-0 w-[42%] h-full rounded-md bg-[#1D9BF0]/30 border border-[#1D9BF0] flex items-center justify-between px-2 text-[11px] text-white overflow-hidden shadow-sm">
+                    <span className="font-medium truncate">A-Roll_01_Cinema_4K.mov</span>
+                    <span className="text-[9px] font-mono text-[#1D9BF0] bg-black/40 px-1 rounded">Rec.709</span>
+                  </div>
+                  <div className="absolute left-[43%] w-[35%] h-full rounded-md bg-[#1D9BF0]/30 border border-[#1D9BF0] flex items-center justify-between px-2 text-[11px] text-white overflow-hidden shadow-sm">
+                    <span className="font-medium truncate">B-Roll_Drone_Volcano.mp4</span>
+                    <span className="text-[9px] font-mono text-[#1D9BF0] bg-black/40 px-1 rounded">60fps</span>
+                  </div>
+                  <div className="absolute left-[79%] w-[20%] h-full rounded-md bg-[#1D9BF0]/20 border border-[#1D9BF0]/60 flex items-center px-2 text-[11px] text-[#EFF3F4] overflow-hidden">
+                    <span className="truncate">Outro_Logo_Resolve.mov</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* TRACK 3: DIALOGUE AUDIO (A1) */}
+              <div className="flex items-center h-10 border-b border-[#2F3336]/40 text-xs font-mono">
+                <div className="w-20 text-[#00BA7C] font-semibold text-[11px] shrink-0">
+                  A1 · Dialog
+                </div>
+                <div className="flex-1 h-7 relative">
+                  <div className="absolute left-0 w-[78%] h-full rounded-md bg-[#00BA7C]/25 border border-[#00BA7C]/80 flex items-center px-2 overflow-hidden">
+                    {/* Simulated SVG Audio Waveform */}
+                    <div className="w-full flex items-center gap-[2px] h-4">
+                      {Array.from({ length: 50 }).map((_, i) => {
+                        const h = 4 + Math.sin(i * 0.4) * 8 + Math.cos(i * 0.7) * 4;
+                        return (
+                          <div
+                            key={i}
+                            className="w-1 bg-[#00BA7C] rounded-full shrink-0"
+                            style={{ height: `${Math.max(2, h)}px`, opacity: 0.85 }}
+                          />
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* TRACK 4: MUSIC & SFX (A2) */}
+              <div className="flex items-center h-10 border-b border-[#2F3336]/40 text-xs font-mono">
+                <div className="w-20 text-[#38BDF8] font-semibold text-[11px] shrink-0">
+                  A2 · Music
+                </div>
+                <div className="flex-1 h-7 relative">
+                  <div className="absolute left-[10%] w-[88%] h-full rounded-md bg-[#38BDF8]/20 border border-[#38BDF8]/60 flex items-center px-2 overflow-hidden">
+                    <div className="w-full flex items-center gap-[3px] h-3">
+                      {Array.from({ length: 45 }).map((_, i) => (
+                        <div
+                          key={i}
+                          className="w-1.5 bg-[#38BDF8] rounded-full shrink-0"
+                          style={{ height: `${3 + Math.sin(i * 0.3) * 6}px`, opacity: 0.6 }}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* TRACK 5: KINETIC CAPTIONS (C1) */}
+              <div className="flex items-center h-9 text-xs font-mono">
+                <div className="w-20 text-[#FF6B35] font-semibold text-[11px] shrink-0">
+                  C1 · Captions
+                </div>
+                <div className="flex-1 h-6 relative flex gap-2">
+                  <div className="w-[20%] h-full rounded bg-[#FF6B35]/25 border border-[#FF6B35]/80 flex items-center px-2 text-[10px] text-[#EFF3F4] truncate">
+                    "Sovereign Video..."
+                  </div>
+                  <div className="w-[24%] h-full rounded bg-[#FF6B35]/25 border border-[#FF6B35]/80 flex items-center px-2 text-[10px] text-[#EFF3F4] truncate">
+                    "...Without Limits"
+                  </div>
+                  <div className="w-[30%] h-full rounded bg-[#FF6B35]/25 border border-[#FF6B35]/80 flex items-center px-2 text-[10px] text-[#EFF3F4] truncate">
+                    "10 ArtCraft Engines"
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* --- 5. 10 ARTCRAFT CREATIVE ENGINES SHOWCASE --- */}
+      <section id="engines" className="relative z-10 py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div className="text-center max-w-3xl mx-auto mb-12">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#16181C] border border-[#2F3336] text-xs font-mono text-[#00BA7C] mb-3">
+            <CpuIcon className="w-3.5 h-3.5" />
+            <span>Rust / WebAssembly Modular Spine</span>
+          </div>
+          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#EFF3F4] font-heading">
+            10 Sovereign ArtCraft Creative Engines
+          </h2>
+          <p className="mt-3 text-sm sm:text-base text-[#71767B]">
+            Independent, mathematically verified WASM engines running in isolated worker threads with zero cloud dependencies and strict memory limits.
+          </p>
+
+          {/* Engine Category Filter Tabs */}
+          <div className="flex flex-wrap items-center justify-center gap-2 mt-8">
+            <button
+              onClick={() => setSelectedEngineCategory("ALL")}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-mono transition-colors ${
+                selectedEngineCategory === "ALL"
+                  ? "bg-[#FF6B35] text-white font-semibold shadow-[0_0_15px_rgba(255,107,53,0.3)]"
+                  : "bg-[#16181C] text-[#71767B] hover:text-[#EFF3F4] border border-[#2F3336]"
+              }`}
+            >
+              All 10 Engines
+            </button>
+            <button
+              onClick={() => setSelectedEngineCategory("TIMELINE")}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-mono transition-colors ${
+                selectedEngineCategory === "TIMELINE"
+                  ? "bg-[#1D9BF0] text-white font-semibold shadow-[0_0_15px_rgba(29,155,240,0.3)]"
+                  : "bg-[#16181C] text-[#71767B] hover:text-[#EFF3F4] border border-[#2F3336]"
+              }`}
+            >
+              Timeline & VFX
+            </button>
+            <button
+              onClick={() => setSelectedEngineCategory("COLOR_AUDIO")}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-mono transition-colors ${
+                selectedEngineCategory === "COLOR_AUDIO"
+                  ? "bg-[#00BA7C] text-white font-semibold shadow-[0_0_15px_rgba(0,186,124,0.3)]"
+                  : "bg-[#16181C] text-[#71767B] hover:text-[#EFF3F4] border border-[#2F3336]"
+              }`}
+            >
+              Color & Audio DSP
+            </button>
+            <button
+              onClick={() => setSelectedEngineCategory("GRAPHICS_3D")}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-mono transition-colors ${
+                selectedEngineCategory === "GRAPHICS_3D"
+                  ? "bg-[#A855F7] text-white font-semibold shadow-[0_0_15px_rgba(168,85,247,0.3)]"
+                  : "bg-[#16181C] text-[#71767B] hover:text-[#EFF3F4] border border-[#2F3336]"
+              }`}
+            >
+              Graphics, 3D & Export
+            </button>
+          </div>
+        </div>
+
+        {/* 10 Engines Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+          {filteredEngines.map((engine) => (
+            <div
+              key={engine.id}
+              className="p-5 rounded-2xl bg-[#16181C] border border-[#2F3336] hover:border-[#FF6B35]/60 hover:bg-[#1a1d22] transition-all group flex flex-col justify-between"
+            >
+              <div>
+                {/* Header */}
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#202327] text-[#FF6B35] font-semibold border border-[#2F3336]">
+                    {engine.role}
+                  </span>
+                  <span className="text-[10px] font-mono text-[#71767B]">
+                    {engine.memoryMb} MB
+                  </span>
+                </div>
+
+                {/* Name & Crate */}
+                <h3 className="text-base font-bold text-[#EFF3F4] group-hover:text-white transition-colors mb-1 font-heading">
+                  {engine.name}
+                </h3>
+                <div className="text-[10px] font-mono text-[#71767B] mb-3">
+                  crate: {engine.crate}
+                </div>
+
+                <p className="text-xs text-[#71767B] leading-relaxed mb-4">
+                  {engine.description}
+                </p>
+              </div>
+
+              {/* Capabilities */}
+              <div className="pt-3 border-t border-[#2F3336]/60 space-y-1">
+                {engine.capabilities.map((cap, i) => (
+                  <div key={i} className="text-[10px] font-mono text-[#EFF3F4]/80 flex items-center gap-1.5">
+                    <span className="w-1 h-1 rounded-full bg-[#1D9BF0]" />
+                    <span className="truncate">{cap}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* --- 6. ARCHITECTURE & ZERO-CLOUD ADVANTAGE --- */}
+      <section id="features" className="relative z-10 py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-[#2F3336]/60">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="p-6 rounded-2xl bg-[#16181C] border border-[#2F3336]">
+            <div className="w-10 h-10 rounded-xl bg-[#FF6B35]/15 text-[#FF6B35] flex items-center justify-center mb-5 border border-[#FF6B35]/30">
+              <ShieldCheckIcon className="w-5 h-5" />
+            </div>
+            <h3 className="text-lg font-bold text-[#EFF3F4] mb-2 font-heading">Zero Cloud Lock-In</h3>
+            <p className="text-xs text-[#71767B] leading-relaxed">
+              Your footage, audio waveforms, and edit cuts never leave your device. All media is held in your browser's private Origin Private File System (OPFS) and IndexedDB cache. No subscription walls, zero tracking telemetry.
+            </p>
+          </div>
+
+          <div className="p-6 rounded-2xl bg-[#16181C] border border-[#2F3336]">
+            <div className="w-10 h-10 rounded-xl bg-[#1D9BF0]/15 text-[#1D9BF0] flex items-center justify-center mb-5 border border-[#1D9BF0]/30">
+              <CpuIcon className="w-5 h-5" />
+            </div>
+            <h3 className="text-lg font-bold text-[#EFF3F4] mb-2 font-heading">WebCodecs GPU Acceleration</h3>
+            <p className="text-xs text-[#71767B] leading-relaxed">
+              Native hardware video decode and encode. Scrub 4K 60fps AV1 and VP9 streams smoothly with direct-to-canvas zero-copy memory transfers, keeping CPU load minimal and laptop battery life intact.
+            </p>
+          </div>
+
+          <div className="p-6 rounded-2xl bg-[#16181C] border border-[#2F3336]">
+            <div className="w-10 h-10 rounded-xl bg-[#00BA7C]/15 text-[#00BA7C] flex items-center justify-center mb-5 border border-[#00BA7C]/30">
+              <CodeIcon className="w-5 h-5" />
+            </div>
+            <h3 className="text-lg font-bold text-[#EFF3F4] mb-2 font-heading">Strict Permissive License</h3>
+            <p className="text-xs text-[#71767B] leading-relaxed">
+              QuantCooks is fully permissive under the MIT License, featuring an automated 4-layer dynamic LGPL-2.1 media harness firewall that strictly eliminates all GPL codec contamination.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* --- 7. FOOTER SECTION --- */}
+      <footer className="relative z-10 bg-[#000000] border-t border-[#2F3336] pt-16 pb-12 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto">
+          {/* Pre-Footer Action Banner */}
+          <div className="p-8 sm:p-12 rounded-3xl bg-gradient-to-r from-[#16181C] via-[#202327] to-[#16181C] border border-[#2F3336] flex flex-col md:flex-row items-center justify-between gap-6 mb-16 shadow-[0_0_50px_rgba(255,107,53,0.06)]">
+            <div className="text-center md:text-left">
+              <div className="text-xs font-mono text-[#FF6B35] font-semibold mb-2">
+                PRODUCTION READY · ZERO PREREQUISITES
+              </div>
+              <h3 className="text-2xl sm:text-3xl font-extrabold text-[#EFF3F4] font-heading">
+                Ready to Edit Sovereign Video?
+              </h3>
+              <p className="text-sm text-[#71767B] mt-1">
+                Launch the editor now or connect to your local QuantStudio instance.
+              </p>
+            </div>
+            <div className="flex items-center gap-3 shrink-0">
+              <Link
+                to="/editor"
+                className="px-6 py-3 rounded-full bg-[#FF6B35] hover:bg-[#ff7b4b] text-white font-semibold text-xs transition-all shadow-[0_0_20px_rgba(255,107,53,0.3)]"
+              >
+                Launch QuantCooks Editor
+              </Link>
+            </div>
+          </div>
+
+          {/* Links Grid */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 pb-12 border-b border-[#2F3336]">
+            <div>
+              <div className="text-xs font-mono uppercase tracking-wider text-[#EFF3F4] font-semibold mb-4">
+                Studio
+              </div>
+              <ul className="space-y-2.5 text-xs text-[#71767B]">
+                <li><Link to="/editor" className="hover:text-[#EFF3F4] transition-colors">Video Editor</Link></li>
+                <li><a href="#templates" className="hover:text-[#EFF3F4] transition-colors">Project Templates</a></li>
+                <li><a href="#timeline-showcase" className="hover:text-[#EFF3F4] transition-colors">Timeline Architecture</a></li>
+                <li><span className="text-[#3E4247]">GPUI Desktop (Rust)</span></li>
+              </ul>
+            </div>
+
+            <div>
+              <div className="text-xs font-mono uppercase tracking-wider text-[#EFF3F4] font-semibold mb-4">
+                ArtCraft WASM
+              </div>
+              <ul className="space-y-2.5 text-xs text-[#71767B]">
+                <li><a href="#engines" className="hover:text-[#EFF3F4] transition-colors">Quant Film Core</a></li>
+                <li><a href="#engines" className="hover:text-[#EFF3F4] transition-colors">Quant Light 3D LUT</a></li>
+                <li><a href="#engines" className="hover:text-[#EFF3F4] transition-colors">Quant Sound DSP</a></li>
+                <li><a href="#engines" className="hover:text-[#EFF3F4] transition-colors">Quant Motion VFX</a></li>
+              </ul>
+            </div>
+
+            <div>
+              <div className="text-xs font-mono uppercase tracking-wider text-[#EFF3F4] font-semibold mb-4">
+                Technology
+              </div>
+              <ul className="space-y-2.5 text-xs text-[#71767B]">
+                <li><span className="text-[#EFF3F4]">WebCodecs (AV1 / VP9)</span></li>
+                <li><span className="text-[#EFF3F4]">Origin Private File System</span></li>
+                <li><span className="text-[#EFF3F4]">FFmpeg 8.1.3 LGPL Shared</span></li>
+                <li><span className="text-[#EFF3F4]">Rust 2024 / WASM</span></li>
+              </ul>
+            </div>
+
+            <div>
+              <div className="text-xs font-mono uppercase tracking-wider text-[#EFF3F4] font-semibold mb-4">
+                QuantOS Ecosystem
+              </div>
+              <ul className="space-y-2.5 text-xs text-[#71767B]">
+                <li><span className="text-[#EFF3F4]">QuantStudio (:4260)</span></li>
+                <li><span className="text-[#EFF3F4]">QuantIdentity OIDC</span></li>
+                <li><span className="text-[#EFF3F4]">QuantDev Hub</span></li>
+                <li><span className="text-[#EFF3F4]">cooks.quantrinity.in</span></li>
+              </ul>
+            </div>
+          </div>
+
+          {/* Bottom Legal / System Status */}
+          <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-mono text-[#71767B]">
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-[#00BA7C]" />
+              <span className="text-[#EFF3F4]">QuantStudio :4260 Connected</span>
+              <span>·</span>
+              <span>MIT License</span>
+            </div>
+
+            <div>
+              Copyright &copy; 2026 Quantrinity Lab / QuantOS. All rights reserved.
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
 }

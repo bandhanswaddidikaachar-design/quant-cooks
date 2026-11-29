@@ -1,0 +1,13 @@
+{
+  "$schema": "../../quant-platform/tools/license-firewall/manifest.schema.json",
+  "name": "quant-cooks",
+  "description": "QuantCooks — Sovereign Obsidian NLE Video Editor powered by OpenCut v2 and QuantStudio",
+  "version": "0.3.0",
+  "upstreams": [
+    {
+      "repo": "OpenCut-app/OpenCut",
+      "license": "MIT",
+      "pattern": "hard-ui-fork"
+    }
+  ]
+}
