@@ -38,13 +38,15 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: pnpm
 
       - name: Install dependencies
-        run: pnpm install --no-frozen-lockfile
+        run: pnpm --prefix apps/web install --no-frozen-lockfile
+
+      - name: Run unit tests
+        run: node --test scripts/quantcooks.test.mjs
 
       - name: Build web editor bundle
-        run: pnpm --filter @opencut/web run build
+        run: pnpm --prefix apps/web run build
 
       - name: Package release archive
         run: |
