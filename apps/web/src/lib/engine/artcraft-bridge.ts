@@ -25,7 +25,7 @@ export interface ArtcraftWorkerMessage {
 
 export interface ArtcraftWorkerResponse {
   engineId: string;
-  status: 'OK' | 'ERROR';
+  status: 'OK' | 'ERROR' | 'UNAVAILABLE';
   data?: unknown;
   error?: string;
   renderTimeMs: number;
@@ -133,23 +133,30 @@ export class ArtcraftBridge {
       throw new Error(`Unknown creative engine: ${engineId}`);
     }
 
-    if (this.initialized.has(engineId)) {
+    if (this.workers.has(engineId)) {
       return true;
     }
 
-    // In browser runtime, spawns on-device Web Worker running Rust/WASM crate
-    if (typeof Worker !== 'undefined') {
-      try {
-        const workerUrl = `/engines/creative/3.0.0/${engineId}.worker.js`;
-        const worker = new Worker(workerUrl, { type: 'module' });
-        this.workers.set(engineId, worker);
-      } catch (err) {
-        console.warn(`[ArtcraftBridge] Failed to instantiate worker for ${engineId}:`, err);
-      }
+    // On-device Rust/WASM workers only exist where the browser Worker API does.
+    // Without it (SSR, headless tests) the engine is unavailable, not "attached".
+    if (typeof Worker === 'undefined') {
+      console.warn(
+        `[ArtcraftBridge] Engine ${engineId} unavailable: Web Worker API is not present in this runtime.`,
+      );
+      return false;
     }
 
-    this.initialized.add(engineId);
-    return true;
+    // In browser runtime, spawns on-device Web Worker running Rust/WASM crate
+    try {
+      const workerUrl = `/engines/creative/3.0.0/${engineId}.worker.js`;
+      const worker = new Worker(workerUrl, { type: 'module' });
+      this.workers.set(engineId, worker);
+      this.initialized.add(engineId);
+      return true;
+    } catch (err) {
+      console.warn(`[ArtcraftBridge] Failed to instantiate worker for ${engineId}:`, err);
+      return false;
+    }
   }
 
   public async attachAllEngines(): Promise<boolean[]> {
@@ -184,8 +191,8 @@ export class ArtcraftBridge {
     if (!worker) {
       return {
         engineId,
-        status: 'OK',
-        data: { message: `Engine ${engineId} simulated in headless environment` },
+        status: 'UNAVAILABLE',
+        error: `Engine ${engineId} is unavailable: WASM worker not found at /engines/creative/3.0.0/${engineId}.worker.js`,
         renderTimeMs: 0,
       };
     }
