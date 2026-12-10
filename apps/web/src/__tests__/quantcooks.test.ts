@@ -34,16 +34,17 @@ describe('QuantCooks Creative Platform', () => {
     }
   })
 
-  it('artcraftBridge attaches engines and dispatches commands', async () => {
+  it('artcraftBridge honestly reports UNAVAILABLE when WASM workers are absent', async () => {
     const statuses = await artcraftBridge.attachAllEngines()
     expect(statuses.length).toBe(10)
-    expect(statuses.every((s) => s.attached)).toBe(true)
+    expect(statuses.every((attached) => attached === false)).toBe(true)
 
     const res = await artcraftBridge.sendCommand('quant-film', 'apply-lut', {
       lut: 'aces-cc',
     })
-    expect(res.acknowledged).toBe(true)
+    expect(res.status).toBe('UNAVAILABLE')
     expect(res.engineId).toBe('quant-film')
+    expect(res.error).toContain('unavailable')
   })
 
   it('verifies 120,000-ticks/sec MediaTime integer math', () => {

@@ -14,6 +14,11 @@ on:
         description: 'Target Domain'
         required: false
         default: 'cooks.quantrinity.in'
+      dry_run:
+        description: 'Build only; skip the OCI SSH deploy even if SSH_KEY is configured'
+        required: false
+        type: boolean
+        default: false
 
 concurrency:
   group: deploy-quantcooks-oci-${{ github.ref }}
@@ -50,8 +55,16 @@ jobs:
 
       - name: Package release archive
         run: |
+          # TanStack Start + Cloudflare builds to dist/client (browser) and
+          # dist/server (SSR). Caddy serves /var/www/quantcooks directly, so the
+          # archive root must be the contents of dist/client, not dist/ itself.
+          if [ ! -f apps/web/dist/client/index.html ]; then
+            echo "::error::Expected browser build at apps/web/dist/client/index.html but it is missing."
+            find apps/web/dist -maxdepth 2 -type f 2>/dev/null || true
+            exit 1
+          fi
           mkdir -p /tmp/pkg
-          cp -r apps/web/dist/* /tmp/pkg/
+          cp -a apps/web/dist/client/. /tmp/pkg/
           mkdir -p /tmp/pkg/deploy
           cp deploy/Caddyfile /tmp/pkg/deploy/
           cp deploy/deploy-cloud.sh /tmp/pkg/deploy/
@@ -63,9 +76,19 @@ jobs:
           VM_IP: ${{ vars.QUANT_VM_IP || '130.210.86.242' }}
           SSH_USER: ${{ vars.QUANT_SSH_USER || 'ubuntu' }}
           TARGET_DOMAIN: ${{ inputs.target_domain || 'cooks.quantrinity.in' }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
         run: |
           if [ -z "$SSH_KEY" ]; then
-            echo "Skipping OCI SSH deploy (SSH_KEY is not configured)."
+            if [ "$DRY_RUN" = "true" ]; then
+              echo "Dry run requested: build succeeded, skipping OCI SSH deploy (SSH_KEY is not configured)."
+              exit 0
+            fi
+            echo "::error::SSH_KEY is not configured. Refusing to report a successful deploy that never reached the VM. Re-run with the dry_run input set to true to build without deploying."
+            exit 1
+          fi
+
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "Dry run requested: skipping OCI SSH deploy."
             exit 0
           fi
 
