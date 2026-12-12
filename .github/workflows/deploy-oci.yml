@@ -97,7 +97,7 @@ jobs:
 
           scp -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no /tmp/quantcooks-release.tar.gz "$SSH_USER@$VM_IP:/tmp/quantcooks-release.tar.gz"
 
-          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "$SSH_USER@$VM_IP" << 'EOF'
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "$SSH_USER@$VM_IP" 'bash -s' << 'EOF'
             set -euo pipefail
             APP_DIR="/opt/quantcooks/apps/web"
             if [ ! -d "$APP_DIR" ]; then
@@ -126,5 +126,14 @@ jobs:
             exit 1
           EOF
 
-          curl -fsS -o /dev/null "https://${TARGET_DOMAIN}/"
-          echo "Verified live https://${TARGET_DOMAIN}/"
+          for i in $(seq 1 5); do
+            CODE=$(curl -sS -o /dev/null -w "%{http_code}" "https://${TARGET_DOMAIN}/" || echo "000")
+            echo "Attempt $i: https://${TARGET_DOMAIN}/ -> HTTP $CODE"
+            if [ "$CODE" = "200" ]; then
+              echo "Verified live https://${TARGET_DOMAIN}/"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::Expected HTTP 200 from https://${TARGET_DOMAIN}/, got $CODE"
+          exit 1
