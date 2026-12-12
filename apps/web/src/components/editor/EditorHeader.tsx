@@ -153,7 +153,7 @@ export function EditorHeader({
             }`}
           >
             {studioOnline ? <Cloud className="h-3 w-3" /> : <CloudOff className="h-3 w-3" />}
-            :4260
+            Studio
           </span>
         )}
 

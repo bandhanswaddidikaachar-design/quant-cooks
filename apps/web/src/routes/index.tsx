@@ -483,7 +483,7 @@ function LandingPage() {
           <div className="flex items-center gap-3">
             <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#16181C] border border-[#2F3336] text-[11px] font-mono text-[#71767B]">
               <span className="w-1.5 h-1.5 rounded-full bg-[#00BA7C] animate-pulse" />
-              <span>QuantStudio :4260</span>
+              <span>QuantStudio Connected</span>
             </div>
 
             <Link
@@ -1407,7 +1407,7 @@ function LandingPage() {
                 QuantOS Ecosystem
               </div>
               <ul className="space-y-2.5 text-xs text-[#71767B]">
-                <li><span className="text-[#EFF3F4]">QuantStudio (:4260)</span></li>
+                <li><span className="text-[#EFF3F4]">QuantStudio</span></li>
                 <li><span className="text-[#EFF3F4]">QuantIdentity OIDC</span></li>
                 <li><span className="text-[#EFF3F4]">QuantDev Hub</span></li>
                 <li><span className="text-[#EFF3F4]">cooks.quantrinity.in</span></li>
@@ -1419,7 +1419,7 @@ function LandingPage() {
           <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-mono text-[#71767B]">
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[#00BA7C]" />
-              <span className="text-[#EFF3F4]">QuantStudio :4260 Connected</span>
+              <span className="text-[#EFF3F4]">QuantStudio Connected</span>
               <span>·</span>
               <span>MIT License</span>
             </div>
