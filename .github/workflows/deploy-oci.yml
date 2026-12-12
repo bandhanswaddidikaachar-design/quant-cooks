@@ -8,6 +8,7 @@ on:
       - 'apps/web/**'
       - 'package.json'
       - 'deploy/**'
+      - '.github/workflows/deploy-oci.yml'
   workflow_dispatch:
     inputs:
       target_domain:
@@ -55,19 +56,16 @@ jobs:
 
       - name: Package release archive
         run: |
-          # TanStack Start + Cloudflare builds to dist/client (browser) and
-          # dist/server (SSR). Caddy serves /var/www/quantcooks directly, so the
-          # archive root must be the contents of dist/client, not dist/ itself.
-          if [ ! -f apps/web/dist/client/index.html ]; then
-            echo "::error::Expected browser build at apps/web/dist/client/index.html but it is missing."
-            find apps/web/dist -maxdepth 2 -type f 2>/dev/null || true
+          # TanStack Start + Cloudflare builds dist/client (static assets) and
+          # dist/server (SSR worker bundle) served together by vite preview on OCI.
+          if [ ! -f apps/web/dist/server/index.js ] || [ ! -d apps/web/dist/client/assets ]; then
+            echo "::error::Expected TanStack Start build at apps/web/dist/{client/assets,server/index.js} but it is missing."
+            find apps/web/dist -maxdepth 3 -type f 2>/dev/null || true
             exit 1
           fi
+          rm -rf /tmp/pkg /tmp/quantcooks-release.tar.gz
           mkdir -p /tmp/pkg
-          cp -a apps/web/dist/client/. /tmp/pkg/
-          mkdir -p /tmp/pkg/deploy
-          cp deploy/Caddyfile /tmp/pkg/deploy/
-          cp deploy/deploy-cloud.sh /tmp/pkg/deploy/
+          cp -a apps/web/dist/. /tmp/pkg/
           tar -czf /tmp/quantcooks-release.tar.gz -C /tmp/pkg .
 
       - name: Deploy to Oracle Cloud VM via SSH
@@ -93,35 +91,40 @@ jobs:
           fi
 
           mkdir -p ~/.ssh
-          echo "$SSH_KEY" > ~/.ssh/id_rsa
-          chmod 600 ~/.ssh/id_rsa
+          trap 'rm -f ~/.ssh/deploy_key' EXIT
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
 
-          scp -o StrictHostKeyChecking=no /tmp/quantcooks-release.tar.gz "$SSH_USER@$VM_IP:/tmp/quantcooks-release.tar.gz"
+          scp -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no /tmp/quantcooks-release.tar.gz "$SSH_USER@$VM_IP:/tmp/quantcooks-release.tar.gz"
 
-          ssh -o StrictHostKeyChecking=no "$SSH_USER@$VM_IP" << 'EOF'
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no "$SSH_USER@$VM_IP" << 'EOF'
             set -euo pipefail
-            sudo mkdir -p /var/www/quantcooks
-            sudo tar -xzf /tmp/quantcooks-release.tar.gz -C /var/www/quantcooks
-            sudo chown -R www-data:www-data /var/www/quantcooks 2>/dev/null || true
+            APP_DIR="/opt/quantcooks/apps/web"
+            if [ ! -d "$APP_DIR" ]; then
+              echo "::error::Expected $APP_DIR on OCI VM"
+              exit 1
+            fi
+            rm -rf "$APP_DIR/dist.new" "$APP_DIR/dist.bak"
+            mkdir -p "$APP_DIR/dist.new"
+            tar -xzf /tmp/quantcooks-release.tar.gz -C "$APP_DIR/dist.new"
+            if [ -d "$APP_DIR/dist" ]; then
+              mv "$APP_DIR/dist" "$APP_DIR/dist.bak"
+            fi
+            mv "$APP_DIR/dist.new" "$APP_DIR/dist"
+            rm -rf "$APP_DIR/dist.bak" /tmp/quantcooks-release.tar.gz
 
-            # Install Caddy configuration snippet
-            sudo mkdir -p /etc/caddy/vhosts
-            cat << 'CADDY_EOF' | sudo tee /etc/caddy/vhosts/cooks.quantrinity.in.caddy
-            cooks.quantrinity.in {
-                header {
-                    Cross-Origin-Opener-Policy "same-origin"
-                    Cross-Origin-Embedder-Policy "credentialless"
-                    X-Content-Type-Options "nosniff"
-                    X-Frame-Options "SAMEORIGIN"
-                    X-Powered-By "QuantCooks / QuantOS"
-                }
-                encode gzip zstd
-                root * /var/www/quantcooks
-                try_files {path} /index.html
-                file_server
-            }
-            CADDY_EOF
-
-            sudo systemctl reload caddy 2>/dev/null || true
-            echo "QuantCooks successfully deployed to /var/www/quantcooks."
+            sudo -n systemctl restart quantcooks
+            for i in $(seq 1 20); do
+              if curl -fsS -o /dev/null http://127.0.0.1:5173/; then
+                echo "quantcooks.service healthy on http://127.0.0.1:5173/"
+                exit 0
+              fi
+              sleep 1
+            done
+            echo "::error::quantcooks.service did not respond on http://127.0.0.1:5173/ within 20s"
+            sudo -n journalctl -u quantcooks -n 30 --no-pager || true
+            exit 1
           EOF
+
+          curl -fsS -o /dev/null "https://${TARGET_DOMAIN}/"
+          echo "Verified live https://${TARGET_DOMAIN}/"
