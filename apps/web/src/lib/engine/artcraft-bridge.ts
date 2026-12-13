@@ -21,6 +21,7 @@ export interface ArtcraftWorkerMessage {
   command: string;
   payload: Record<string, unknown>;
   sharedBuffer?: SharedArrayBuffer;
+  requestId?: string;
 }
 
 export interface ArtcraftWorkerResponse {
@@ -29,6 +30,8 @@ export interface ArtcraftWorkerResponse {
   data?: unknown;
   error?: string;
   renderTimeMs: number;
+  requestId?: string;
+  command?: string;
 }
 
 export interface EngineAttachmentSpec {
@@ -126,6 +129,31 @@ export const ARTCRAFT_ATTACHMENT_SPECS: Readonly<Record<string, EngineAttachment
 export class ArtcraftBridge {
   private readonly workers = new Map<string, Worker>();
   private readonly initialized = new Set<string>();
+  private readonly pendingErrors = new Map<string, Set<(reason: string) => void>>();
+  private requestSequence = 0;
+
+  private failPending(engineId: string, reason: string): void {
+    const callbacks = this.pendingErrors.get(engineId);
+    if (!callbacks) return;
+    this.pendingErrors.delete(engineId);
+    for (const cb of callbacks) {
+      cb(reason);
+    }
+  }
+
+  private evictWorker(engineId: string, reason: string): void {
+    this.failPending(engineId, reason);
+    const worker = this.workers.get(engineId);
+    if (worker) {
+      try {
+        worker.terminate();
+      } catch {
+        // Ignore termination failure on already-closed workers.
+      }
+      this.workers.delete(engineId);
+    }
+    this.initialized.delete(engineId);
+  }
 
   public async attachEngine(engineId: string): Promise<boolean> {
     const spec = ARTCRAFT_ATTACHMENT_SPECS[engineId];
@@ -150,6 +178,12 @@ export class ArtcraftBridge {
     try {
       const workerUrl = `/engines/creative/3.0.0/${engineId}.worker.js`;
       const worker = new Worker(workerUrl, { type: 'module' });
+      worker.onerror = (event: ErrorEvent) => {
+        const message =
+          event.message || `Worker runtime error for ${engineId} at ${workerUrl}`;
+        console.warn(`[ArtcraftBridge] Worker error for ${engineId}:`, message);
+        this.evictWorker(engineId, message);
+      };
       this.workers.set(engineId, worker);
       this.initialized.add(engineId);
       return true;
@@ -191,43 +225,119 @@ export class ArtcraftBridge {
     if (!worker) {
       return {
         engineId,
+        command,
         status: 'UNAVAILABLE',
         error: `Engine ${engineId} is unavailable: WASM worker not found at /engines/creative/3.0.0/${engineId}.worker.js`,
         renderTimeMs: 0,
       };
     }
 
+    const requestId = `${engineId}:${command}:${++this.requestSequence}`;
     const startTime = performance.now();
+
     return new Promise((resolve) => {
-      const handler = (event: MessageEvent<ArtcraftWorkerResponse>) => {
-        worker.removeEventListener('message', handler);
-        resolve({
-          ...event.data,
-          renderTimeMs: performance.now() - startTime,
+      let settled = false;
+      let timer: ReturnType<typeof setTimeout> | null = null;
+
+      let listeners = this.pendingErrors.get(engineId);
+      if (!listeners) {
+        listeners = new Set();
+        this.pendingErrors.set(engineId, listeners);
+      }
+
+      const cleanup = () => {
+        if (timer !== null) {
+          clearTimeout(timer);
+          timer = null;
+        }
+        worker.removeEventListener('message', onMessage);
+        worker.removeEventListener('messageerror', onMessageError);
+        listeners?.delete(onWorkerFail);
+      };
+
+      const finish = (response: ArtcraftWorkerResponse) => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        resolve(response);
+      };
+
+      const onWorkerFail = (reason: string) => {
+        finish({
+          engineId,
+          requestId,
+          command,
+          status: 'ERROR',
+          error: reason,
+          renderTimeMs: Math.max(0, performance.now() - startTime),
         });
       };
 
-      worker.addEventListener('message', handler);
-      const msg: ArtcraftWorkerMessage = { engineId, command, payload, sharedBuffer };
-      worker.postMessage(msg);
+      const onMessageError = () => {
+        onWorkerFail(`Failed to deserialize response from worker ${engineId}`);
+      };
+
+      const onMessage = (event: MessageEvent<ArtcraftWorkerResponse>) => {
+        const data = event.data;
+        if (!data || typeof data !== 'object') return;
+        if (data.requestId !== undefined) {
+          if (data.requestId !== requestId) return;
+        } else {
+          if (data.engineId && data.engineId !== engineId) return;
+          if (data.command && data.command !== command) return;
+        }
+
+        const status =
+          data.status === 'OK' || data.status === 'ERROR' || data.status === 'UNAVAILABLE'
+            ? data.status
+            : 'ERROR';
+        const measured = performance.now() - startTime;
+        finish({
+          ...data,
+          engineId,
+          command: data.command ?? command,
+          requestId: data.requestId ?? requestId,
+          status,
+          renderTimeMs:
+            typeof data.renderTimeMs === 'number' && Number.isFinite(data.renderTimeMs) && data.renderTimeMs >= 0
+              ? Math.max(data.renderTimeMs, measured)
+              : Math.max(0, measured),
+        });
+      };
+
+      listeners.add(onWorkerFail);
+      worker.addEventListener('message', onMessage);
+      worker.addEventListener('messageerror', onMessageError);
+      timer = setTimeout(() => {
+        onWorkerFail(`Timed out waiting for ${engineId} command "${command}"`);
+      }, 10_000);
+
+      try {
+        const msg: ArtcraftWorkerMessage = {
+          engineId,
+          command,
+          payload,
+          sharedBuffer,
+          requestId,
+        };
+        worker.postMessage(msg);
+      } catch (err) {
+        onWorkerFail(err instanceof Error ? err.message : String(err));
+      }
     });
   }
 
   public terminateEngine(engineId: string): void {
-    const worker = this.workers.get(engineId);
-    if (worker) {
-      worker.terminate();
-      this.workers.delete(engineId);
-    }
-    this.initialized.delete(engineId);
+    this.evictWorker(engineId, `Engine ${engineId} terminated before command completed`);
   }
 
   public terminateAll(): void {
-    for (const [id, worker] of this.workers.entries()) {
-      worker.terminate();
+    for (const id of Array.from(this.workers.keys())) {
+      this.evictWorker(id, `Engine ${id} terminated before command completed`);
     }
     this.workers.clear();
     this.initialized.clear();
+    this.pendingErrors.clear();
   }
 }
 

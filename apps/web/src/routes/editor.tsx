@@ -364,7 +364,11 @@ function Editor() {
       mutate((draft) => {
         const clip = draft.clips.find((entry) => entry.id === clipId)
         if (!clip) return
-        clip.effects = effect === '*' ? [] : clip.effects.filter((entry) => entry !== effect)
+        const next =
+          effect === '*'
+            ? []
+            : clip.effects.filter((entry) => entry !== effect)
+        clip.effects.splice(0, clip.effects.length, ...next)
       })
     },
     [mutate],
@@ -513,7 +517,7 @@ function Editor() {
   }, [deleteSelected, playheadFrame, redo, seek, splitAtPlayhead, togglePlay, undo])
 
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#000000] text-[#EFF3F4]">
+    <div className="flex h-dvh w-full flex-col overflow-hidden bg-[#000000] text-[#EFF3F4]">
       <EditorHeader
         projectTitle={projectTitle}
         onProjectTitleChange={setProjectTitle}
@@ -526,11 +530,11 @@ function Editor() {
         onRedo={redo}
       />
 
-      <div className="min-h-0 flex-1">
-        <ResizablePanelGroup orientation="vertical" className="h-full">
-          <ResizablePanel defaultSize={62} minSize={30}>
-            <ResizablePanelGroup orientation="horizontal" className="h-full">
-              <ResizablePanel defaultSize={24} minSize={16} maxSize={42}>
+      <div className="min-h-0 min-w-0 flex-1">
+        <ResizablePanelGroup orientation="vertical" className="h-full w-full">
+          <ResizablePanel defaultSize="62%" minSize="30%" className="min-h-0 min-w-0">
+            <ResizablePanelGroup orientation="horizontal" className="h-full w-full">
+              <ResizablePanel defaultSize="24%" minSize="16%" maxSize="42%" className="min-h-0 min-w-0">
                 <MediaBrowser
                   assets={assets}
                   selectedClipId={selectedClipId}
@@ -542,7 +546,7 @@ function Editor() {
                 />
               </ResizablePanel>
               <ResizableHandle withHandle />
-              <ResizablePanel defaultSize={50} minSize={28}>
+              <ResizablePanel defaultSize="50%" minSize="28%" className="min-h-0 min-w-0">
                 <VideoPreviewPlayer
                   assets={assets}
                   clips={project.clips}
@@ -559,7 +563,7 @@ function Editor() {
                 />
               </ResizablePanel>
               <ResizableHandle withHandle />
-              <ResizablePanel defaultSize={26} minSize={16} maxSize={42}>
+              <ResizablePanel defaultSize="26%" minSize="16%" maxSize="42%" className="min-h-0 min-w-0">
                 <InspectorPanel
                   selectedClip={selectedClip}
                   fps={FPS}
@@ -574,7 +578,7 @@ function Editor() {
             </ResizablePanelGroup>
           </ResizablePanel>
           <ResizableHandle withHandle />
-          <ResizablePanel defaultSize={38} minSize={18}>
+          <ResizablePanel defaultSize="38%" minSize="18%" className="min-h-0 min-w-0">
             <MultiTrackTimeline
               tracks={project.tracks}
               clips={project.clips}

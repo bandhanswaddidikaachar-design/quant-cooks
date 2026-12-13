@@ -79,22 +79,6 @@ function FilmIcon({ className = "w-4 h-4" }: { className?: string }) {
   );
 }
 
-function SlidersIcon({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <line x1="4" x2="4" y1="21" y2="14" />
-      <line x1="4" x2="4" y1="10" y2="3" />
-      <line x1="12" x2="12" y1="21" y2="12" />
-      <line x1="12" x2="12" y1="8" y2="3" />
-      <line x1="20" x2="20" y1="21" y2="16" />
-      <line x1="20" x2="20" y1="12" y2="3" />
-      <line x1="1" x2="7" y1="14" y2="14" />
-      <line x1="9" x2="15" y1="8" y2="8" />
-      <line x1="17" x2="23" y1="16" y2="16" />
-    </svg>
-  );
-}
-
 function LayersIcon({ className = "w-4 h-4" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -141,39 +125,11 @@ function CodeIcon({ className = "w-4 h-4" }: { className?: string }) {
   );
 }
 
-function SplitScreenIcon({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect width="18" height="18" x="3" y="3" rx="2" />
-      <line x1="12" x2="12" y1="3" y2="21" />
-    </svg>
-  );
-}
-
 function SubtitlesIcon({ className = "w-4 h-4" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <rect width="20" height="15" x="2" y="4.5" rx="2" />
       <path d="M7 15h4M15 15h2M7 11h10" />
-    </svg>
-  );
-}
-
-function TvIcon({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect width="20" height="14" x="2" y="3" rx="2" />
-      <line x1="8" x2="16" y1="21" y2="21" />
-      <line x1="12" x2="12" y1="17" y2="21" />
-    </svg>
-  );
-}
-
-function SmartphoneIcon({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect width="14" height="20" x="5" y="2" rx="2" ry="2" />
-      <line x1="12" x2="12.01" y1="18" y2="18" />
     </svg>
   );
 }
@@ -186,15 +142,6 @@ function ScissorsIcon({ className = "w-4 h-4" }: { className?: string }) {
       <line x1="20" x2="8.12" y1="4" y2="15.88" />
       <line x1="14.47" x2="20" y1="14.48" y2="20" />
       <line x1="8.12" x2="12" y1="8.12" y2="12" />
-    </svg>
-  );
-}
-
-function CompassIcon({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="10" />
-      <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
     </svg>
   );
 }
@@ -426,9 +373,9 @@ function LandingPage() {
   }, [selectedEngineCategory]);
 
   return (
-    <div className="min-h-screen bg-[#000000] text-[#EFF3F4] selection:bg-[#FF6B35] selection:text-white font-sans overflow-x-hidden">
+    <div className="min-h-screen bg-[#000000] text-[#EFF3F4] selection:bg-[#FF6B35] selection:text-white font-sans overflow-x-clip">
       {/* BACKGROUND LUXURY AMBIENCE */}
-      <div className="fixed inset-0 pointer-events-none z-0">
+      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1100px] h-[550px] bg-gradient-to-b from-[#FF6B35]/12 via-[#1D9BF0]/5 to-transparent blur-3xl opacity-75" />
         <div className="absolute top-[800px] right-0 w-[600px] h-[600px] bg-[#1D9BF0]/5 blur-3xl rounded-full" />
         <div className="absolute top-[1600px] left-0 w-[700px] h-[700px] bg-[#FF6B35]/5 blur-3xl rounded-full" />
@@ -500,10 +447,10 @@ function LandingPage() {
       {/* --- 2. HERO SECTION --- */}
       <section className="relative z-10 pt-20 pb-24 px-4 sm:px-6 lg:px-8 text-center max-w-7xl mx-auto">
         {/* Release Pill Badge */}
-        <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#16181C] border border-[#2F3336] shadow-inner mb-8 text-xs font-mono text-[#EFF3F4] animate-fade-in">
-          <span className="w-2 h-2 rounded-full bg-[#FF6B35] animate-pulse" />
+        <div className="inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 max-w-full px-3.5 py-1.5 rounded-full bg-[#16181C] border border-[#2F3336] shadow-inner mb-8 text-xs font-mono text-[#EFF3F4] animate-fade-in">
+          <span className="w-2 h-2 rounded-full bg-[#FF6B35] animate-pulse shrink-0" />
           <span className="text-[#EFF3F4]">QuantOS Creative Suite</span>
-          <span className="text-[#71767B]">·</span>
+          <span className="text-[#71767B] hidden sm:inline">·</span>
           <span className="text-[#FF6B35] font-semibold">Sovereign Video Editor v0.3.0</span>
         </div>
 
@@ -542,22 +489,22 @@ function LandingPage() {
 
         {/* Metrics & Architecture Badges */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-4xl mx-auto pt-6 border-t border-[#2F3336]/60 text-left">
-          <div className="p-3.5 rounded-xl bg-[#16181C]/60 border border-[#2F3336]/70">
+          <div className="p-3.5 rounded-xl bg-[#16181C]/60 border border-[#2F3336]/70 min-w-0">
             <div className="text-[#FF6B35] font-mono text-xs font-semibold">120,000 Ticks/Sec</div>
             <div className="text-[#EFF3F4] text-sm font-medium">Integer Precision</div>
             <div className="text-[11px] text-[#71767B]">Sub-frame exact audio/video sync</div>
           </div>
-          <div className="p-3.5 rounded-xl bg-[#16181C]/60 border border-[#2F3336]/70">
+          <div className="p-3.5 rounded-xl bg-[#16181C]/60 border border-[#2F3336]/70 min-w-0">
             <div className="text-[#1D9BF0] font-mono text-xs font-semibold">WebCodecs GPU</div>
             <div className="text-[#EFF3F4] text-sm font-medium">Zero-Copy Preview</div>
             <div className="text-[11px] text-[#71767B]">Hardware decoded AV1, VP9 & H.264</div>
           </div>
-          <div className="p-3.5 rounded-xl bg-[#16181C]/60 border border-[#2F3336]/70">
+          <div className="p-3.5 rounded-xl bg-[#16181C]/60 border border-[#2F3336]/70 min-w-0">
             <div className="text-[#00BA7C] font-mono text-xs font-semibold">10 WASM Engines</div>
             <div className="text-[#EFF3F4] text-sm font-medium">Sovereign ArtCraft</div>
             <div className="text-[11px] text-[#71767B]">Sandboxed isolated worker threads</div>
           </div>
-          <div className="p-3.5 rounded-xl bg-[#16181C]/60 border border-[#2F3336]/70">
+          <div className="p-3.5 rounded-xl bg-[#16181C]/60 border border-[#2F3336]/70 min-w-0">
             <div className="text-[#A855F7] font-mono text-xs font-semibold">0% GPL Contamination</div>
             <div className="text-[#EFF3F4] text-sm font-medium">Pure Permissive</div>
             <div className="text-[11px] text-[#71767B]">MIT & Dynamic LGPL-2.1 media harness</div>
@@ -566,7 +513,7 @@ function LandingPage() {
       </section>
 
       {/* --- 3. QUICK START TEMPLATE SELECTOR (INTERACTIVE CARDS) --- */}
-      <section id="templates" className="relative z-10 py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <section id="templates" className="relative z-10 scroll-mt-20 py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="text-center max-w-3xl mx-auto mb-14">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#16181C] border border-[#2F3336] text-xs font-mono text-[#1D9BF0] mb-3">
             <LayersIcon className="w-3.5 h-3.5" />
@@ -588,7 +535,7 @@ function LandingPage() {
               <div
                 key={tmpl.id}
                 onClick={() => setSelectedTemplate(tmpl.id)}
-                className={`group flex flex-col justify-between p-5 rounded-2xl bg-[#16181C] border transition-all duration-300 cursor-pointer relative overflow-hidden ${
+                className={`group min-w-0 flex flex-col justify-between p-5 rounded-2xl bg-[#16181C] border transition-all duration-300 cursor-pointer relative overflow-hidden ${
                   isSelected
                     ? "border-[#FF6B35] shadow-[0_0_25px_rgba(255,107,53,0.2)] bg-[#16181C]"
                     : "border-[#2F3336] hover:border-[#3E4247] hover:bg-[#1a1d22]"
@@ -602,7 +549,7 @@ function LandingPage() {
 
                 <div>
                   {/* Top Bar of Card */}
-                  <div className="flex items-center justify-between mb-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                     <span
                       className="px-2 py-0.5 rounded text-[10px] font-mono uppercase font-semibold"
                       style={{ backgroundColor: `${tmpl.accent}18`, color: tmpl.accent }}
@@ -660,7 +607,7 @@ function LandingPage() {
       </section>
 
       {/* --- 4. INTERACTIVE 4-PANEL PREVIEW SHOWCASE --- */}
-      <section id="timeline-showcase" className="relative z-10 py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <section id="timeline-showcase" className="relative z-10 scroll-mt-20 py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="text-center max-w-3xl mx-auto mb-12">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#16181C] border border-[#2F3336] text-xs font-mono text-[#FF6B35] mb-3">
             <FilmIcon className="w-3.5 h-3.5" />
@@ -675,25 +622,25 @@ function LandingPage() {
         </div>
 
         {/* THE 4-PANEL WORKSPACE CONTAINER */}
-        <div className="rounded-2xl bg-[#000000] border border-[#2F3336] shadow-[0_20px_50px_rgba(0,0,0,0.8)] overflow-hidden">
+        <div className="rounded-2xl bg-[#000000] border border-[#2F3336] shadow-[0_20px_50px_rgba(0,0,0,0.8)] overflow-hidden min-w-0">
           {/* Top Window Bar */}
-          <div className="h-10 bg-[#16181C] border-b border-[#2F3336] px-4 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-1.5">
+          <div className="min-h-10 bg-[#16181C] border-b border-[#2F3336] px-3 sm:px-4 py-2 sm:py-0 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+              <div className="flex items-center gap-1.5 shrink-0">
                 <div className="w-2.5 h-2.5 rounded-full bg-[#F91880]/80" />
                 <div className="w-2.5 h-2.5 rounded-full bg-[#F59E0B]/80" />
                 <div className="w-2.5 h-2.5 rounded-full bg-[#00BA7C]/80" />
               </div>
-              <div className="h-4 w-px bg-[#2F3336]" />
-              <div className="flex items-center gap-2 text-xs font-mono text-[#EFF3F4]">
-                <FlameMark className="w-4 h-4" />
-                <span className="font-semibold">QuantCooks Studio</span>
-                <span className="text-[#71767B]">·</span>
-                <span className="text-[#71767B]">Sovereign_Commercial_4K_Cut.qproj</span>
+              <div className="h-4 w-px bg-[#2F3336] shrink-0" />
+              <div className="flex items-center gap-2 text-xs font-mono text-[#EFF3F4] min-w-0">
+                <FlameMark className="w-4 h-4 shrink-0" />
+                <span className="font-semibold shrink-0">QuantCooks Studio</span>
+                <span className="text-[#71767B] hidden sm:inline">·</span>
+                <span className="text-[#71767B] truncate hidden sm:inline">Sovereign_Commercial_4K_Cut.qproj</span>
               </div>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0 ml-auto">
               <div className="hidden sm:flex items-center gap-2 px-2 py-0.5 rounded bg-[#202327] border border-[#2F3336] text-[10px] font-mono text-[#00BA7C]">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#00BA7C] animate-pulse" />
                 <span>WebCodecs AV1 HW-ACCEL</span>
@@ -703,9 +650,10 @@ function LandingPage() {
               </div>
               <Link
                 to="/editor"
-                className="px-2.5 py-1 rounded bg-[#FF6B35] hover:bg-[#ff7b4b] text-white text-[11px] font-medium transition-colors"
+                className="px-2.5 py-1 rounded bg-[#FF6B35] hover:bg-[#ff7b4b] text-white text-[11px] font-medium transition-colors whitespace-nowrap"
               >
-                Enter Fullscreen Editor
+                <span className="sm:hidden">Open Editor</span>
+                <span className="hidden sm:inline">Enter Fullscreen Editor</span>
               </Link>
             </div>
           </div>
@@ -713,8 +661,8 @@ function LandingPage() {
           {/* Top Half: 3 Column Panels (Browser, Preview, Inspector) */}
           <div className="grid grid-cols-1 lg:grid-cols-12 border-b border-[#2F3336] min-h-[380px]">
             {/* PANEL 1: BROWSER (3 cols) */}
-            <div className="lg:col-span-3 bg-[#16181C] border-b lg:border-b-0 lg:border-r border-[#2F3336] p-3 flex flex-col justify-between">
-              <div>
+            <div className="lg:col-span-3 min-w-0 bg-[#16181C] border-b lg:border-b-0 lg:border-r border-[#2F3336] p-3 flex flex-col justify-between">
+              <div className="min-w-0">
                 <div className="flex items-center justify-between pb-2 border-b border-[#2F3336]/60 mb-3">
                   <span className="text-xs font-semibold text-[#EFF3F4] uppercase tracking-wider font-mono">
                     Media Browser
@@ -722,7 +670,7 @@ function LandingPage() {
                   <span className="text-[10px] text-[#71767B] font-mono">6 Assets</span>
                 </div>
 
-                <div className="flex gap-1.5 mb-3">
+                <div className="flex flex-wrap gap-1.5 mb-3">
                   <button className="px-2 py-1 rounded bg-[#202327] text-[10px] font-mono text-[#EFF3F4] border border-[#2F3336]">
                     All Files
                   </button>
@@ -736,56 +684,56 @@ function LandingPage() {
 
                 {/* Media Item Rows */}
                 <div className="space-y-1.5">
-                  <div className="p-2 rounded-lg bg-[#202327]/80 border border-[#2F3336] flex items-center justify-between hover:border-[#1D9BF0] transition-colors">
-                    <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded bg-[#1D9BF0]/20 flex items-center justify-center text-[#1D9BF0]">
+                  <div className="p-2 rounded-lg bg-[#202327]/80 border border-[#2F3336] flex items-center justify-between gap-2 hover:border-[#1D9BF0] transition-colors min-w-0">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className="w-8 h-8 rounded bg-[#1D9BF0]/20 flex items-center justify-center text-[#1D9BF0] shrink-0">
                         <FilmIcon className="w-4 h-4" />
                       </div>
-                      <div className="text-left">
-                        <div className="text-[11px] font-medium text-[#EFF3F4]">A-Roll_01_Cinematic.mov</div>
-                        <div className="text-[9px] text-[#71767B] font-mono">3840x2160 · 60fps · ProRes 422</div>
+                      <div className="text-left min-w-0">
+                        <div className="text-[11px] font-medium text-[#EFF3F4] truncate">A-Roll_01_Cinematic.mov</div>
+                        <div className="text-[9px] text-[#71767B] font-mono truncate">3840x2160 · 60fps · ProRes 422</div>
                       </div>
                     </div>
-                    <span className="text-[10px] font-mono text-[#71767B]">02:14</span>
+                    <span className="text-[10px] font-mono text-[#71767B] shrink-0">02:14</span>
                   </div>
 
-                  <div className="p-2 rounded-lg bg-[#202327]/50 border border-[#2F3336] flex items-center justify-between hover:border-[#1D9BF0] transition-colors">
-                    <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded bg-[#1D9BF0]/20 flex items-center justify-center text-[#1D9BF0]">
+                  <div className="p-2 rounded-lg bg-[#202327]/50 border border-[#2F3336] flex items-center justify-between gap-2 hover:border-[#1D9BF0] transition-colors min-w-0">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className="w-8 h-8 rounded bg-[#1D9BF0]/20 flex items-center justify-center text-[#1D9BF0] shrink-0">
                         <FilmIcon className="w-4 h-4" />
                       </div>
-                      <div className="text-left">
-                        <div className="text-[11px] font-medium text-[#EFF3F4]">B-Roll_Drone_Volcano.mp4</div>
-                        <div className="text-[9px] text-[#71767B] font-mono">3840x2160 · 60fps · AV1</div>
+                      <div className="text-left min-w-0">
+                        <div className="text-[11px] font-medium text-[#EFF3F4] truncate">B-Roll_Drone_Volcano.mp4</div>
+                        <div className="text-[9px] text-[#71767B] font-mono truncate">3840x2160 · 60fps · AV1</div>
                       </div>
                     </div>
-                    <span className="text-[10px] font-mono text-[#71767B]">00:48</span>
+                    <span className="text-[10px] font-mono text-[#71767B] shrink-0">00:48</span>
                   </div>
 
-                  <div className="p-2 rounded-lg bg-[#202327]/50 border border-[#2F3336] flex items-center justify-between hover:border-[#00BA7C] transition-colors">
-                    <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded bg-[#00BA7C]/20 flex items-center justify-center text-[#00BA7C]">
+                  <div className="p-2 rounded-lg bg-[#202327]/50 border border-[#2F3336] flex items-center justify-between gap-2 hover:border-[#00BA7C] transition-colors min-w-0">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className="w-8 h-8 rounded bg-[#00BA7C]/20 flex items-center justify-center text-[#00BA7C] shrink-0">
                         <AudioIcon className="w-4 h-4" />
                       </div>
-                      <div className="text-left">
-                        <div className="text-[11px] font-medium text-[#EFF3F4]">Host_Mic_Boom.wav</div>
-                        <div className="text-[9px] text-[#71767B] font-mono">48 kHz · 24-bit · Mono</div>
+                      <div className="text-left min-w-0">
+                        <div className="text-[11px] font-medium text-[#EFF3F4] truncate">Host_Mic_Boom.wav</div>
+                        <div className="text-[9px] text-[#71767B] font-mono truncate">48 kHz · 24-bit · Mono</div>
                       </div>
                     </div>
-                    <span className="text-[10px] font-mono text-[#71767B]">03:10</span>
+                    <span className="text-[10px] font-mono text-[#71767B] shrink-0">03:10</span>
                   </div>
 
-                  <div className="p-2 rounded-lg bg-[#202327]/50 border border-[#2F3336] flex items-center justify-between hover:border-[#FF6B35] transition-colors">
-                    <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded bg-[#FF6B35]/20 flex items-center justify-center text-[#FF6B35]">
+                  <div className="p-2 rounded-lg bg-[#202327]/50 border border-[#2F3336] flex items-center justify-between gap-2 hover:border-[#FF6B35] transition-colors min-w-0">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className="w-8 h-8 rounded bg-[#FF6B35]/20 flex items-center justify-center text-[#FF6B35] shrink-0">
                         <SubtitlesIcon className="w-4 h-4" />
                       </div>
-                      <div className="text-left">
-                        <div className="text-[11px] font-medium text-[#EFF3F4]">Auto_Captions_En.srt</div>
-                        <div className="text-[9px] text-[#71767B] font-mono">Whisper On-Device · 142 Tokens</div>
+                      <div className="text-left min-w-0">
+                        <div className="text-[11px] font-medium text-[#EFF3F4] truncate">Auto_Captions_En.srt</div>
+                        <div className="text-[9px] text-[#71767B] font-mono truncate">Whisper On-Device · 142 Tokens</div>
                       </div>
                     </div>
-                    <span className="text-[10px] font-mono text-[#71767B]">02:14</span>
+                    <span className="text-[10px] font-mono text-[#71767B] shrink-0">02:14</span>
                   </div>
                 </div>
               </div>
@@ -799,9 +747,9 @@ function LandingPage() {
             </div>
 
             {/* PANEL 2: PREVIEW MONITOR (6 cols) */}
-            <div className="lg:col-span-6 bg-[#000000] p-4 flex flex-col justify-between items-center relative">
+            <div className="lg:col-span-6 min-w-0 bg-[#000000] p-3 sm:p-4 flex flex-col justify-between items-center relative">
               {/* Monitor Top Toolbar */}
-              <div className="w-full flex items-center justify-between text-[11px] font-mono text-[#71767B] pb-2">
+              <div className="w-full flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[#71767B] pb-2">
                 <div className="flex items-center gap-2">
                   <span className="text-[#EFF3F4] font-semibold">VIEWPORT 1</span>
                   <span className="text-[#2F3336]">|</span>
@@ -832,20 +780,20 @@ function LandingPage() {
                   </div>
 
                   {/* Dynamic Visual Mock Graphic */}
-                  <div className="text-center z-10 p-6">
-                    <div className="inline-block px-3 py-1 rounded-full bg-[#000000]/70 border border-[#FF6B35]/50 backdrop-blur-md text-[11px] font-mono text-[#FF6B35] mb-3">
+                  <div className="text-center z-10 p-4 sm:p-6 max-w-full">
+                    <div className="inline-block px-3 py-1 rounded-full bg-[#000000]/70 border border-[#FF6B35]/50 backdrop-blur-md text-[10px] sm:text-[11px] font-mono text-[#FF6B35] mb-2 sm:mb-3">
                       Sovereign Creative Engine Active
                     </div>
-                    <div className="text-2xl sm:text-3xl font-black text-white tracking-tight font-heading">
+                    <div className="text-lg sm:text-3xl font-black text-white tracking-tight font-heading">
                       SOVEREIGN HORIZON 4K
                     </div>
-                    <div className="text-xs text-[#1D9BF0] font-mono mt-1">
+                    <div className="text-[11px] sm:text-xs text-[#1D9BF0] font-mono mt-1">
                       Graded with Quant Light · Composite by Quant Film
                     </div>
                   </div>
 
                   {/* Kinetic Subtitle Overlay Mockup */}
-                  <div className="absolute bottom-6 px-4 py-1.5 rounded-lg bg-black/80 border border-[#2F3336] text-xs font-semibold text-[#EFF3F4] tracking-wide">
+                  <div className="absolute bottom-3 sm:bottom-6 max-w-[92%] px-3 sm:px-4 py-1 sm:py-1.5 rounded-lg bg-black/80 border border-[#2F3336] text-[11px] sm:text-xs font-semibold text-[#EFF3F4] tracking-wide truncate">
                     <span className="text-[#FF6B35]">"</span>Edit, grade, and render without cloud limits.
                     <span className="text-[#FF6B35]">"</span>
                   </div>
@@ -862,7 +810,7 @@ function LandingPage() {
               </div>
 
               {/* Monitor Bottom Playback Controls */}
-              <div className="w-full flex items-center justify-between pt-3">
+              <div className="w-full flex flex-wrap items-center justify-between gap-2 pt-3">
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setCurrentFrame((f) => Math.max(0, f - 60))}
@@ -900,7 +848,7 @@ function LandingPage() {
             </div>
 
             {/* PANEL 3: INSPECTOR (3 cols) */}
-            <div className="lg:col-span-3 bg-[#16181C] border-t lg:border-t-0 lg:border-l border-[#2F3336] p-3 flex flex-col justify-between">
+            <div className="lg:col-span-3 min-w-0 bg-[#16181C] border-t lg:border-t-0 lg:border-l border-[#2F3336] p-3 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between pb-2 border-b border-[#2F3336]/60 mb-3">
                   <span className="text-xs font-semibold text-[#EFF3F4] uppercase tracking-wider font-mono">
@@ -1045,10 +993,10 @@ function LandingPage() {
           </div>
 
           {/* Bottom Half: PANEL 4 - MULTI-TRACK TIMELINE */}
-          <div className="bg-[#16181C] p-4">
+          <div className="bg-[#16181C] p-3 sm:p-4 min-w-0">
             {/* Timeline Tools & Header */}
-            <div className="flex items-center justify-between pb-3 border-b border-[#2F3336] mb-3 text-xs font-mono">
-              <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#2F3336] mb-3 text-xs font-mono">
+              <div className="flex flex-wrap items-center gap-2">
                 <button className="px-2.5 py-1 rounded bg-[#202327] border border-[#2F3336] text-[#EFF3F4] hover:bg-[#26292E] flex items-center gap-1.5">
                   <ScissorsIcon className="w-3.5 h-3.5 text-[#FF6B35]" />
                   <span>Split (C)</span>
@@ -1073,7 +1021,8 @@ function LandingPage() {
             </div>
 
             {/* Timeline Tracks Area */}
-            <div className="relative bg-[#0E1012] rounded-xl border border-[#2F3336] p-3 overflow-hidden select-none">
+            <div className="relative bg-[#0E1012] rounded-xl border border-[#2F3336] overflow-x-auto select-none">
+              <div className="min-w-[640px] p-3 relative">
               {/* Timeline Ruler Marks */}
               <div className="h-6 border-b border-[#2F3336] flex items-center text-[10px] font-mono text-[#71767B] pl-20 relative">
                 <span className="w-16">00:00:00</span>
@@ -1194,13 +1143,14 @@ function LandingPage() {
                   </div>
                 </div>
               </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* --- 5. 10 ARTCRAFT CREATIVE ENGINES SHOWCASE --- */}
-      <section id="engines" className="relative z-10 py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <section id="engines" className="relative z-10 scroll-mt-20 py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="text-center max-w-3xl mx-auto mb-12">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#16181C] border border-[#2F3336] text-xs font-mono text-[#00BA7C] mb-3">
             <CpuIcon className="w-3.5 h-3.5" />
@@ -1263,11 +1213,11 @@ function LandingPage() {
           {filteredEngines.map((engine) => (
             <div
               key={engine.id}
-              className="p-5 rounded-2xl bg-[#16181C] border border-[#2F3336] hover:border-[#FF6B35]/60 hover:bg-[#1a1d22] transition-all group flex flex-col justify-between"
+              className="min-w-0 p-5 rounded-2xl bg-[#16181C] border border-[#2F3336] hover:border-[#FF6B35]/60 hover:bg-[#1a1d22] transition-all group flex flex-col justify-between"
             >
               <div>
                 {/* Header */}
-                <div className="flex items-center justify-between mb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                   <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#202327] text-[#FF6B35] font-semibold border border-[#2F3336]">
                     {engine.role}
                   </span>
@@ -1304,9 +1254,9 @@ function LandingPage() {
       </section>
 
       {/* --- 6. ARCHITECTURE & ZERO-CLOUD ADVANTAGE --- */}
-      <section id="features" className="relative z-10 py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-[#2F3336]/60">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="p-6 rounded-2xl bg-[#16181C] border border-[#2F3336]">
+      <section id="features" className="relative z-10 scroll-mt-20 py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-[#2F3336]/60">
+        <div id="architecture" className="scroll-mt-20 grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="min-w-0 p-6 rounded-2xl bg-[#16181C] border border-[#2F3336]">
             <div className="w-10 h-10 rounded-xl bg-[#FF6B35]/15 text-[#FF6B35] flex items-center justify-center mb-5 border border-[#FF6B35]/30">
               <ShieldCheckIcon className="w-5 h-5" />
             </div>
@@ -1316,7 +1266,7 @@ function LandingPage() {
             </p>
           </div>
 
-          <div className="p-6 rounded-2xl bg-[#16181C] border border-[#2F3336]">
+          <div className="min-w-0 p-6 rounded-2xl bg-[#16181C] border border-[#2F3336]">
             <div className="w-10 h-10 rounded-xl bg-[#1D9BF0]/15 text-[#1D9BF0] flex items-center justify-center mb-5 border border-[#1D9BF0]/30">
               <CpuIcon className="w-5 h-5" />
             </div>
@@ -1326,7 +1276,7 @@ function LandingPage() {
             </p>
           </div>
 
-          <div className="p-6 rounded-2xl bg-[#16181C] border border-[#2F3336]">
+          <div className="min-w-0 p-6 rounded-2xl bg-[#16181C] border border-[#2F3336]">
             <div className="w-10 h-10 rounded-xl bg-[#00BA7C]/15 text-[#00BA7C] flex items-center justify-center mb-5 border border-[#00BA7C]/30">
               <CodeIcon className="w-5 h-5" />
             </div>
@@ -1334,6 +1284,44 @@ function LandingPage() {
             <p className="text-xs text-[#71767B] leading-relaxed">
               QuantCooks is fully permissive under the MIT License, featuring an automated 4-layer dynamic LGPL-2.1 media harness firewall that strictly eliminates all GPL codec contamination.
             </p>
+          </div>
+        </div>
+
+        {/* LGPL Export Pipeline */}
+        <div
+          id="export-pipeline"
+          className="scroll-mt-20 mt-8 p-6 sm:p-8 rounded-2xl bg-[#16181C] border border-[#2F3336] flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+        >
+          <div className="min-w-0 max-w-2xl">
+            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-[#202327] border border-[#2F3336] text-[10px] font-mono text-[#00BA7C] mb-3">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#00BA7C]" />
+              <span>LGPL-2.1 Export Pipeline</span>
+            </div>
+            <h3 className="text-xl sm:text-2xl font-bold text-[#EFF3F4] font-heading">
+              Hardware WebCodecs &amp; Permissive Codec Matrix
+            </h3>
+            <p className="mt-2 text-xs sm:text-sm text-[#71767B] leading-relaxed">
+              Export 4K Rec.709 masters, 9:16 social cuts, or intermediate ProRes timelines with AV1, VP9, OpenH264, Opus, FLAC, and AAC-Free encoders—with zero GPL codec taint.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 shrink-0 font-mono text-[11px]">
+            <div className="rounded-xl border border-[#2F3336] bg-[#0B0D0E] px-3 py-2.5">
+              <div className="text-[#FF6B35] font-semibold">YouTube 4K</div>
+              <div className="text-[#71767B] text-[10px] mt-0.5">VP9 / AV1 · Opus</div>
+            </div>
+            <div className="rounded-xl border border-[#2F3336] bg-[#0B0D0E] px-3 py-2.5">
+              <div className="text-[#1D9BF0] font-semibold">Shorts 9:16</div>
+              <div className="text-[#71767B] text-[10px] mt-0.5">OpenH264 · Opus</div>
+            </div>
+            <div className="rounded-xl border border-[#2F3336] bg-[#0B0D0E] px-3 py-2.5">
+              <div className="text-[#00BA7C] font-semibold">ProRes 422</div>
+              <div className="text-[#71767B] text-[10px] mt-0.5">1080p · FLAC</div>
+            </div>
+            <div className="rounded-xl border border-[#2F3336] bg-[#0B0D0E] px-3 py-2.5">
+              <div className="text-[#A855F7] font-semibold">Web MP4</div>
+              <div className="text-[#71767B] text-[10px] mt-0.5">H.264 · AAC</div>
+            </div>
           </div>
         </div>
       </section>
@@ -1407,10 +1395,46 @@ function LandingPage() {
                 QuantOS Ecosystem
               </div>
               <ul className="space-y-2.5 text-xs text-[#71767B]">
-                <li><span className="text-[#EFF3F4]">QuantStudio</span></li>
-                <li><span className="text-[#EFF3F4]">QuantIdentity OIDC</span></li>
-                <li><span className="text-[#EFF3F4]">QuantDev Hub</span></li>
-                <li><span className="text-[#EFF3F4]">cooks.quantrinity.in</span></li>
+                <li>
+                  <a
+                    href="https://mail.quantrinity.in"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-[#EFF3F4] transition-colors"
+                  >
+                    QuantMail
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://ai.quantrinity.in"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-[#EFF3F4] transition-colors"
+                  >
+                    Quanty AI
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://git.quantrinity.in"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-[#EFF3F4] transition-colors"
+                  >
+                    QuantGit
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://quantzing.quantrinity.in"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-[#EFF3F4] transition-colors"
+                  >
+                    QuantZing
+                  </a>
+                </li>
               </ul>
             </div>
           </div>

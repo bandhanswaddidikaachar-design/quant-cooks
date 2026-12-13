@@ -70,7 +70,7 @@ export function MultiTrackTimeline({
   const tickStep = Math.max(1, Math.round(30 / Math.max(0.5, zoom) / 1.5))
 
   return (
-    <section className="flex h-full min-h-0 flex-col bg-[#0A0B0D]">
+    <section className="flex h-full min-h-0 min-w-0 flex-col bg-[#0A0B0D]">
       <div className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-[#2F3336] bg-[#16181C] px-2 py-1.5">
         <span className="mr-1 font-mono text-[10px] tracking-[0.12em] text-[#53585E] uppercase">
           Timeline

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, type CSSProperties } from 'react'
 import {
   Maximize2,
   Pause,
@@ -88,6 +88,7 @@ export function VideoPreviewPlayer({
     if (!el || !activeClip || !activeAsset || activeAsset.kind !== 'video') return
     const localSeconds =
       (playheadFrame - activeClip.startFrame) / Math.max(1, fps) * activeClip.transform.speed
+    el.volume = Math.min(1, Math.max(0, activeClip.transform.volume / 100))
     if (Math.abs(el.currentTime - localSeconds) > 0.2) {
       el.currentTime = Math.max(0, localSeconds)
     }
@@ -106,16 +107,16 @@ export function VideoPreviewPlayer({
   } as const
 
   const transform = activeClip?.transform
-  const mediaStyle = transform
+  const mediaStyle: CSSProperties | undefined = transform
     ? {
         transform: `translate(${transform.posX}%, ${transform.posY}%) scale(${transform.scale / 100}) rotate(${transform.rotate}deg)`,
         opacity: transform.opacity / 100,
-        mixBlendMode: transform.blendMode === 'normal' ? 'normal' : transform.blendMode,
+        mixBlendMode: transform.blendMode,
       }
     : undefined
 
   return (
-    <section className="flex h-full min-h-0 flex-col bg-[#000000]">
+    <section className="flex h-full min-h-0 min-w-0 flex-col bg-[#000000]">
       <div className="flex shrink-0 items-center gap-2 border-b border-[#2F3336] px-3 py-1.5">
         <span className="font-mono text-[10px] tracking-[0.12em] text-[#53585E] uppercase">
           Preview
@@ -175,9 +176,6 @@ export function VideoPreviewPlayer({
               className="h-full w-full object-contain"
               playsInline
               muted={transform?.muted ?? false}
-              volume={
-                transform ? Math.min(1, Math.max(0, transform.volume / 100)) : 1
-              }
             />
           )}
 

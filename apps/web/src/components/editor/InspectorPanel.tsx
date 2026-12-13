@@ -102,7 +102,7 @@ export function InspectorPanel({
 }: InspectorPanelProps) {
   if (!selectedClip) {
     return (
-      <section className="flex h-full min-h-0 flex-col bg-[#16181C]">
+      <section className="flex h-full min-h-0 min-w-0 flex-col bg-[#16181C]">
         <div className="shrink-0 border-b border-[#2F3336] px-3 py-1.5">
           <span className="font-mono text-[10px] tracking-[0.12em] text-[#53585E] uppercase">
             Project
@@ -156,7 +156,7 @@ export function InspectorPanel({
   const patch = (next: Partial<ClipTransform>) => onPatchTransform(selectedClip.id, next)
 
   return (
-    <section className="flex h-full min-h-0 flex-col bg-[#16181C]">
+    <section className="flex h-full min-h-0 min-w-0 flex-col bg-[#16181C]">
       <div className="shrink-0 border-b border-[#2F3336] px-3 py-1.5">
         <span className="font-mono text-[10px] tracking-[0.12em] text-[#53585E] uppercase">
           Inspector

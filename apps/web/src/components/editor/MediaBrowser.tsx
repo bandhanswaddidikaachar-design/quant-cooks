@@ -117,7 +117,7 @@ function Tabs({
     { id: 'audio', label: 'Audio' },
   ]
   return (
-    <div className="flex shrink-0 items-center gap-0.5 border-b border-[#2F3336] px-2 py-1.5">
+    <div className="flex shrink-0 flex-wrap items-center gap-0.5 border-b border-[#2F3336] px-2 py-1.5">
       {tabs.map((tab) => (
         <button
           key={tab.id}
@@ -186,7 +186,7 @@ export function MediaBrowser({
   )
 
   return (
-    <section className="flex h-full min-h-0 flex-col bg-[#16181C]">
+    <section className="flex h-full min-h-0 min-w-0 flex-col bg-[#16181C]">
       <Tabs value={tab} onChange={setTab} />
 
       <div className="min-h-0 flex-1 overflow-y-auto p-2">

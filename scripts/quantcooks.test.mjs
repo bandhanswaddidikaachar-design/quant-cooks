@@ -1,5 +1,11 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const ROOT = resolve(__dirname, '..');
 
 const TICKS_PER_SECOND = 120_000;
 
@@ -72,6 +78,35 @@ describe('QuantCooks NLE Core Arithmetic & Engine Contracts', () => {
     assert.equal(engines.length, 10);
     for (const e of engines) {
       assert.ok(e.startsWith('quant-'));
+    }
+  });
+
+  it('all 10 ArtCraft worker entrypoints and shared core exist in public static assets', () => {
+    const workerDir = resolve(ROOT, 'apps/web/public/engines/creative/3.0.0');
+    const corePath = resolve(workerDir, 'artcraft-worker-core.js');
+    assert.ok(existsSync(corePath), 'Expected artcraft-worker-core.js to exist');
+    const coreSource = readFileSync(corePath, 'utf8');
+    assert.ok(coreSource.includes('registerArtcraftWorker'));
+    assert.ok(coreSource.includes('wasmLoaded: false'));
+
+    const engines = [
+      'quant-photo',
+      'quant-light',
+      'quant-vector',
+      'quant-film',
+      'quant-motion',
+      'quant-sound',
+      'quant-design',
+      'quant-publish',
+      'quant-cad',
+      'quant-animate',
+    ];
+    for (const engineId of engines) {
+      const workerPath = resolve(workerDir, `${engineId}.worker.js`);
+      assert.ok(existsSync(workerPath), `Missing worker entrypoint: ${engineId}.worker.js`);
+      const src = readFileSync(workerPath, 'utf8');
+      assert.ok(src.includes('./artcraft-worker-core.js'));
+      assert.ok(src.includes(engineId));
     }
   });
 });

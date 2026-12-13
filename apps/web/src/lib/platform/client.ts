@@ -23,7 +23,11 @@ export class QuantStudioClient {
   private readonly actorId: string;
 
   constructor(config: QuantStudioClientConfig = {}) {
-    const rawUrl = config.baseUrl ?? (typeof window !== 'undefined' && (window as unknown as { __QUANT_STUDIO_URL__?: string }).__QUANT_STUDIO_URL__) ?? DEFAULT_QUANT_STUDIO_BASE_URL;
+    const windowUrl =
+      typeof window !== 'undefined'
+        ? (window as unknown as { __QUANT_STUDIO_URL__?: string }).__QUANT_STUDIO_URL__
+        : undefined;
+    const rawUrl = config.baseUrl ?? windowUrl ?? DEFAULT_QUANT_STUDIO_BASE_URL;
     this.baseUrl = rawUrl.replace(/\/+$/, '');
     this.actorId = config.actorId ?? 'studio-creator';
   }
