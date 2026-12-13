@@ -1,12 +1,120 @@
 {
   "name": "quant-cooks",
-  "description": "QuantCooks — Sovereign Obsidian NLE Video Editor powered by OpenCut v2 and QuantStudio",
+  "description": "QuantCooks — Sovereign Obsidian NLE Video Editor & 18-App ArtCraft Creative Suite powered by OpenCut v2 and QuantStudio",
   "version": "0.3.0",
   "upstreams": [
     {
       "repo": "OpenCut-app/OpenCut",
       "license": "MIT",
       "pattern": "hard-ui-fork"
+    },
+    {
+      "repo": "storytold/photocraft",
+      "engineId": "quant-photo",
+      "license": "Apache-2.0",
+      "pattern": "wasm-worker-contract"
+    },
+    {
+      "repo": "storytold/lightcraft",
+      "engineId": "quant-light",
+      "license": "Apache-2.0",
+      "pattern": "wasm-worker-contract"
+    },
+    {
+      "repo": "storytold/vectorcraft",
+      "engineId": "quant-vector",
+      "license": "Apache-2.0",
+      "pattern": "wasm-worker-contract"
+    },
+    {
+      "repo": "storytold/filmcraft",
+      "engineId": "quant-film",
+      "license": "Apache-2.0",
+      "pattern": "wasm-worker-contract"
+    },
+    {
+      "repo": "storytold/effectcraft",
+      "engineId": "quant-motion",
+      "license": "Apache-2.0",
+      "pattern": "wasm-worker-contract"
+    },
+    {
+      "repo": "storytold/soundcraft",
+      "engineId": "quant-sound",
+      "license": "Apache-2.0",
+      "pattern": "wasm-worker-contract"
+    },
+    {
+      "repo": "storytold/figcraft",
+      "engineId": "quant-design",
+      "license": "Apache-2.0",
+      "pattern": "wasm-worker-contract"
+    },
+    {
+      "repo": "storytold/designcraft",
+      "engineId": "quant-publish",
+      "license": "Apache-2.0",
+      "pattern": "wasm-worker-contract"
+    },
+    {
+      "repo": "storytold/cadcraft",
+      "engineId": "quant-cad",
+      "license": "Apache-2.0",
+      "pattern": "wasm-worker-contract"
+    },
+    {
+      "repo": "storytold/anicraft",
+      "engineId": "quant-animate",
+      "license": "Apache-2.0",
+      "pattern": "wasm-worker-contract"
+    },
+    {
+      "repo": "storytold/texturecraft",
+      "engineId": "quant-texture",
+      "license": "Apache-2.0",
+      "pattern": "wasm-worker-contract"
+    },
+    {
+      "repo": "storytold/materialcraft",
+      "engineId": "quant-material",
+      "license": "Apache-2.0",
+      "pattern": "wasm-worker-contract"
+    },
+    {
+      "repo": "storytold/loopcraft",
+      "engineId": "quant-loop",
+      "license": "Apache-2.0",
+      "pattern": "wasm-worker-contract"
+    },
+    {
+      "repo": "storytold/craft-anything",
+      "engineId": "quant-craft",
+      "license": "Apache-2.0",
+      "pattern": "wasm-worker-contract"
+    },
+    {
+      "repo": "storytold/pdfcraft",
+      "engineId": "quant-pdf",
+      "license": "Apache-2.0",
+      "pattern": "wasm-worker-contract"
+    },
+    {
+      "repo": "storytold/wordcraft",
+      "engineId": "quant-word",
+      "license": "Apache-2.0",
+      "pattern": "wasm-worker-contract"
+    },
+    {
+      "repo": "storytold/gridcraft",
+      "engineId": "quant-sheets",
+      "license": "Apache-2.0",
+      "pattern": "wasm-worker-contract"
+    },
+    {
+      "repo": "storytold/deckcraft",
+      "engineId": "quant-slides",
+      "license": "Apache-2.0",
+      "pattern": "wasm-worker-contract"
     }
   ]
 }

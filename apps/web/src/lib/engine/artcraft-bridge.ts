@@ -1,19 +1,27 @@
 /**
  * QuantCooks — 10 ArtCraft Rust/WASM Engine Attachment Bridge
  *
- * Defines the contract, memory arenas, and worker channels by which all 10
- * permissive Rust/WASM creative crates attach to the OpenCut timeline engine:
+ * Defines the contract, memory arenas, and worker channels by which all 18
+ * verified Apache-2.0 Rust/WASM ArtCraft apps attach to the OpenCut timeline engine:
  *
- *  1. Quant Photo (`photocraft`)    -> Raster overlays, HDR image processing, healing brushes
- *  2. Quant Light (`lightcraft`)    -> RAW color science, ACES/Rec.709 3D LUTs, grading wheels
- *  3. Quant Vector (`vectorcraft`)  -> Resolution-independent SVG/Bezier overlays & titles
- *  4. Quant Film (`filmcraft`)      -> Frame-accurate multi-track video compositor & proxy engine
- *  5. Quant Motion (`effectcraft`)  -> Keyframe graph, planar tracking, blur/glow/distortion VFX
- *  6. Quant Sound (`soundcraft`)    -> Multi-channel DAW, parametric EQ, LUFS loudness, stem mixer
- *  7. Quant Design (`figcraft`)     -> Collaborative layout cards, UI mockups, design tokens
- *  8. Quant Publish (`designcraft`) -> Kinetic typography, lower thirds, multi-page editorial cards
- *  9. Quant CAD (`cadcraft`)        -> Parametric 3D solid viewer & STEP/STL timeline overlays
- * 10. Quant Animate (`anicraft`)    -> 2D skeletal rigging, onion-skin animation, Lottie overlays
+ *  1. Quant Photo (`photocraft`)       -> Raster overlays, HDR image processing, healing brushes
+ *  2. Quant Light (`lightcraft`)       -> RAW color science, ACES/Rec.709 3D LUTs, grading wheels
+ *  3. Quant Vector (`vectorcraft`)     -> Resolution-independent SVG/Bezier overlays & titles
+ *  4. Quant Film (`filmcraft`)         -> Frame-accurate multi-track video compositor & proxy engine
+ *  5. Quant Motion (`effectcraft`)     -> Keyframe graph, planar tracking, blur/glow/distortion VFX
+ *  6. Quant Sound (`soundcraft`)       -> Multi-channel DAW, parametric EQ, LUFS loudness, stem mixer
+ *  7. Quant Design (`figcraft`)        -> Collaborative layout cards, UI mockups, design tokens
+ *  8. Quant Publish (`designcraft`)    -> Kinetic typography, lower thirds, multi-page editorial cards
+ *  9. Quant CAD (`cadcraft`)           -> Parametric 3D solid viewer & STEP/STL timeline overlays
+ * 10. Quant Animate (`anicraft`)       -> 2D skeletal rigging, onion-skin animation, Lottie overlays
+ * 11. Quant Texture (`texturecraft`)   -> 3D texture painting workflows & PBR map authoring
+ * 12. Quant Material (`materialcraft`) -> Node-based 3D procedural material designer
+ * 13. Quant Loop (`loopcraft`)         -> Beat maker, step sequencer & music production studio
+ * 14. Quant Craft (`craft-anything`)   -> Universal software understanding & app crafter
+ * 15. Quant PDF (`pdfcraft`)           -> High-speed PDF reader, annotator & document editor
+ * 16. Quant Word (`wordcraft`)         -> Clean-room rich-text word processor
+ * 17. Quant Sheets (`gridcraft`)       -> Clean-room formula spreadsheet engine
+ * 18. Quant Slides (`deckcraft`)       -> Presentations, decks & slide show compositor
  */
 
 export interface ArtcraftWorkerMessage {
@@ -34,10 +42,20 @@ export interface ArtcraftWorkerResponse {
   command?: string;
 }
 
+export type ArtcraftEngineRole =
+  | 'VIDEO_EFFECT'
+  | 'AUDIO_DSP'
+  | 'GRAPHIC_OVERLAY'
+  | 'COLOR_PIPELINE'
+  | 'TIMELINE_CORE'
+  | 'MATERIAL_3D'
+  | 'DOCUMENT_ENGINE'
+  | 'APP_CRAFTER';
+
 export interface EngineAttachmentSpec {
   readonly engineId: string;
   readonly crateName: string;
-  readonly role: 'VIDEO_EFFECT' | 'AUDIO_DSP' | 'GRAPHIC_OVERLAY' | 'COLOR_PIPELINE' | 'TIMELINE_CORE';
+  readonly role: ArtcraftEngineRole;
   readonly memoryLimitMb: number;
   readonly requiresSharedArrayBuffer: boolean;
   readonly webGpuPreferred: boolean;
@@ -122,6 +140,70 @@ export const ARTCRAFT_ATTACHMENT_SPECS: Readonly<Record<string, EngineAttachment
     role: 'VIDEO_EFFECT',
     memoryLimitMb: 1024,
     requiresSharedArrayBuffer: true,
+    webGpuPreferred: true,
+  },
+  'quant-texture': {
+    engineId: 'quant-texture',
+    crateName: 'texturecraft-core',
+    role: 'MATERIAL_3D',
+    memoryLimitMb: 2048,
+    requiresSharedArrayBuffer: true,
+    webGpuPreferred: true,
+  },
+  'quant-material': {
+    engineId: 'quant-material',
+    crateName: 'materialcraft-core',
+    role: 'MATERIAL_3D',
+    memoryLimitMb: 1024,
+    requiresSharedArrayBuffer: true,
+    webGpuPreferred: true,
+  },
+  'quant-loop': {
+    engineId: 'quant-loop',
+    crateName: 'loopcraft-core',
+    role: 'AUDIO_DSP',
+    memoryLimitMb: 1024,
+    requiresSharedArrayBuffer: true,
+    webGpuPreferred: false,
+  },
+  'quant-craft': {
+    engineId: 'quant-craft',
+    crateName: 'craft-anything-core',
+    role: 'APP_CRAFTER',
+    memoryLimitMb: 1024,
+    requiresSharedArrayBuffer: false,
+    webGpuPreferred: false,
+  },
+  'quant-pdf': {
+    engineId: 'quant-pdf',
+    crateName: 'pdfcraft-core',
+    role: 'DOCUMENT_ENGINE',
+    memoryLimitMb: 768,
+    requiresSharedArrayBuffer: false,
+    webGpuPreferred: false,
+  },
+  'quant-word': {
+    engineId: 'quant-word',
+    crateName: 'wordcraft-core',
+    role: 'DOCUMENT_ENGINE',
+    memoryLimitMb: 512,
+    requiresSharedArrayBuffer: false,
+    webGpuPreferred: false,
+  },
+  'quant-sheets': {
+    engineId: 'quant-sheets',
+    crateName: 'gridcraft-core',
+    role: 'DOCUMENT_ENGINE',
+    memoryLimitMb: 512,
+    requiresSharedArrayBuffer: false,
+    webGpuPreferred: false,
+  },
+  'quant-slides': {
+    engineId: 'quant-slides',
+    crateName: 'deckcraft-core',
+    role: 'DOCUMENT_ENGINE',
+    memoryLimitMb: 768,
+    requiresSharedArrayBuffer: false,
     webGpuPreferred: true,
   },
 });

@@ -227,11 +227,19 @@ const TEMPLATE_PRESETS: TemplatePreset[] = [
   }
 ];
 
+type EngineCategory =
+  | "ALL"
+  | "TIMELINE_AUDIO"
+  | "PHOTO_VECTOR_3D"
+  | "DESIGN_CAD"
+  | "DOCS_CRAFTER";
+
 interface ArtCraftEngine {
   id: string;
   crate: string;
   name: string;
   role: string;
+  category: Exclude<EngineCategory, "ALL">;
   memoryMb: number;
   description: string;
   capabilities: string[];
@@ -243,33 +251,17 @@ const ARTCRAFT_ENGINES: ArtCraftEngine[] = [
     crate: "filmcraft-core",
     name: "Quant Film",
     role: "TIMELINE_CORE",
+    category: "TIMELINE_AUDIO",
     memoryMb: 2048,
     description: "Multi-track frame compositing, optical flow re-timing, alpha blending, and 120,000 tick/second integer-time frame arithmetic.",
     capabilities: ["Multi-Track Blending", "120k Ticks/Sec Frame Math", "Optical Flow Interpolation"]
-  },
-  {
-    id: "quant-light",
-    crate: "lightcraft-core",
-    name: "Quant Light",
-    role: "COLOR_PIPELINE",
-    memoryMb: 1024,
-    description: "Photometric color grading, 3D LUT (.cube) tetrahedral interpolation, ASC-CDL, HDR curves, and ACES color science.",
-    capabilities: ["3D LUT Tetrahedral Interpolation", "Lift / Gamma / Gain Wheels", "ACES Color Space"]
-  },
-  {
-    id: "quant-sound",
-    crate: "soundcraft-core",
-    name: "Quant Sound",
-    role: "AUDIO_DSP",
-    memoryMb: 1024,
-    description: "32-bit float audio DSP, 8-band parametric EQ, multi-band lookahead limiter, pitch-preserved speed retiming, and EBU R128 LUFS metering.",
-    capabilities: ["32-Bit Float Audio Worklet", "8-Band Parametric EQ", "LUFS Loudness Normalization"]
   },
   {
     id: "quant-motion",
     crate: "effectcraft-core",
     name: "Quant Motion",
     role: "VIDEO_EFFECT",
+    category: "TIMELINE_AUDIO",
     memoryMb: 2048,
     description: "Procedural keyframe physics, spring kinematics, particle simulations, spatial warp, and GPU motion blur shaders.",
     capabilities: ["Spring Dynamics Engine", "GPU Compute Shader Effects", "Multi-Axis Motion Blur"]
@@ -279,33 +271,87 @@ const ARTCRAFT_ENGINES: ArtCraftEngine[] = [
     crate: "anicraft-core",
     name: "Quant Animate",
     role: "VIDEO_EFFECT",
+    category: "TIMELINE_AUDIO",
     memoryMb: 1024,
     description: "Skeletal 2D deformation, inverse kinematics, vector tweening, morph targets, and native Lottie JSON runtime playback.",
     capabilities: ["Skeletal 2D Deformation", "Inverse Kinematics", "Lottie Vector Runtime"]
+  },
+  {
+    id: "quant-sound",
+    crate: "soundcraft-core",
+    name: "Quant Sound",
+    role: "AUDIO_DSP",
+    category: "TIMELINE_AUDIO",
+    memoryMb: 1024,
+    description: "32-bit float audio DSP, 8-band parametric EQ, multi-band lookahead limiter, pitch-preserved speed retiming, and EBU R128 LUFS metering.",
+    capabilities: ["32-Bit Float Audio Worklet", "8-Band Parametric EQ", "LUFS Loudness Normalization"]
+  },
+  {
+    id: "quant-loop",
+    crate: "loopcraft-core",
+    name: "Quant Loop",
+    role: "AUDIO_DSP",
+    category: "TIMELINE_AUDIO",
+    memoryMb: 1024,
+    description: "Pattern beat maker, polyrhythmic step sequencer, sample slicing, and low-latency Rust music production studio.",
+    capabilities: ["Step Sequencer Matrix", "Sample Slice & Stretch", "Stem Export to Timeline"]
   },
   {
     id: "quant-photo",
     crate: "photocraft-core",
     name: "Quant Photo",
     role: "GRAPHIC_OVERLAY",
+    category: "PHOTO_VECTOR_3D",
     memoryMb: 1024,
     description: "High-bit-depth raster manipulation, RAW demosaicing, frequency separation, and nondestructive overlay masking.",
-    capabilities: ["16-bit Float Raster Engine", "Nondestructive Layer Masks", "Texture Synthesis"]
+    capabilities: ["16-bit Float Raster Engine", "Nondestructive Layer Masks", "Healing & Brush Tools"]
+  },
+  {
+    id: "quant-light",
+    crate: "lightcraft-core",
+    name: "Quant Light",
+    role: "COLOR_PIPELINE",
+    category: "PHOTO_VECTOR_3D",
+    memoryMb: 1024,
+    description: "Photometric color grading, 3D LUT (.cube) tetrahedral interpolation, ASC-CDL, HDR curves, and ACES color science.",
+    capabilities: ["3D LUT Tetrahedral Interpolation", "Lift / Gamma / Gain Wheels", "ACES Color Space"]
   },
   {
     id: "quant-vector",
     crate: "vectorcraft-core",
     name: "Quant Vector",
     role: "GRAPHIC_OVERLAY",
+    category: "PHOTO_VECTOR_3D",
     memoryMb: 512,
     description: "Infinite-resolution cubic Bezier geometry, boolean path operations, SVG rasterization, and kinetic title extrusion.",
     capabilities: ["Cubic Bezier Math", "Boolean Path Operations", "Hardware SVG Rasterizer"]
+  },
+  {
+    id: "quant-texture",
+    crate: "texturecraft-core",
+    name: "Quant Texture",
+    role: "MATERIAL_3D",
+    category: "PHOTO_VECTOR_3D",
+    memoryMb: 2048,
+    description: "Real-time 3D mesh texture painting, multi-channel PBR brush projections, and seamless UV tile synthesis.",
+    capabilities: ["3D PBR Brush Painting", "Normal & Roughness Channels", "UDIM Tile Pipeline"]
+  },
+  {
+    id: "quant-material",
+    crate: "materialcraft-core",
+    name: "Quant Material",
+    role: "MATERIAL_3D",
+    category: "PHOTO_VECTOR_3D",
+    memoryMb: 1024,
+    description: "Node-based procedural 3D material graph designer compiling deterministic PBR shader maps for scene overlays.",
+    capabilities: ["Procedural Node Graph", "Physically Based Shaders", "4K PBR Map Baking"]
   },
   {
     id: "quant-design",
     crate: "figcraft-core",
     name: "Quant Design",
     role: "GRAPHIC_OVERLAY",
+    category: "DESIGN_CAD",
     memoryMb: 512,
     description: "Design token compilation, auto-layout constraints, responsive lower-thirds, and dynamic branding card generators.",
     capabilities: ["Obsidian Design Tokens", "Auto-Layout Framing", "Dynamic Lower-Thirds"]
@@ -314,19 +360,71 @@ const ARTCRAFT_ENGINES: ArtCraftEngine[] = [
     id: "quant-publish",
     crate: "designcraft-core",
     name: "Quant Publish",
-    role: "EXPORT_MATRIX",
-    memoryMb: 1024,
-    description: "Batch headless rendering, multi-aspect-ratio matrix delivery (16:9, 9:16, 1:1, 4:5), and metadata injection.",
-    capabilities: ["Batch Render Queue", "Multi-Aspect Matrix Delivery", "Hardware WebCodecs Export"]
+    role: "GRAPHIC_OVERLAY",
+    category: "DESIGN_CAD",
+    memoryMb: 768,
+    description: "Page layout and editorial composition, multi-aspect-ratio matrix delivery (16:9, 9:16, 1:1, 4:5), and print/video titles.",
+    capabilities: ["Editorial Page Layout", "Multi-Aspect Matrix Delivery", "Hardware WebCodecs Export"]
   },
   {
     id: "quant-cad",
     crate: "cadcraft-core",
     name: "Quant CAD",
-    role: "3D_PIPELINE",
-    memoryMb: 1024,
+    role: "GRAPHIC_OVERLAY",
+    category: "DESIGN_CAD",
+    memoryMb: 2048,
     description: "Parametric boundary representations, geometric constraints, STEP/STL 3D overlays, and depth-buffer compositing.",
     capabilities: ["Parametric B-Rep Solids", "STEP / STL Mesh Parsing", "Depth-Buffer Video Blending"]
+  },
+  {
+    id: "quant-craft",
+    crate: "craft-anything-core",
+    name: "Quant Craft",
+    role: "APP_CRAFTER",
+    category: "DOCS_CRAFTER",
+    memoryMb: 1024,
+    description: "Universal software architecture analyzer and interactive app crafter for building custom creative plug-ins and workflows.",
+    capabilities: ["Codebase Architecture Map", "Custom Plugin Scaffolding", "Zero-Cloud Sandbox"]
+  },
+  {
+    id: "quant-pdf",
+    crate: "pdfcraft-core",
+    name: "Quant PDF",
+    role: "DOCUMENT_ENGINE",
+    category: "DOCS_CRAFTER",
+    memoryMb: 768,
+    description: "Pure Rust PDF reader, vector page extractor, redaction engine, and script/storyboard annotation workspace.",
+    capabilities: ["Pure Rust PDF Parser", "Vector Asset Extraction", "Storyboard Annotations"]
+  },
+  {
+    id: "quant-word",
+    crate: "wordcraft-core",
+    name: "Quant Word",
+    role: "DOCUMENT_ENGINE",
+    category: "DOCS_CRAFTER",
+    memoryMb: 512,
+    description: "Clean-room rich-text word processor for video scripts, cue sheets, voiceover copy, and production briefs.",
+    capabilities: ["Script & Cue Formatting", "Offline DOCX Interop", "Zero Telemetry Editing"]
+  },
+  {
+    id: "quant-sheets",
+    crate: "gridcraft-core",
+    name: "Quant Sheets",
+    role: "DOCUMENT_ENGINE",
+    category: "DOCS_CRAFTER",
+    memoryMb: 512,
+    description: "Clean-room formula spreadsheet engine for shot lists, EDL timecode logs, render budgets, and production schedules.",
+    capabilities: ["Deterministic Formula Engine", "Shot List & EDL Tables", "CSV / XLSX Export"]
+  },
+  {
+    id: "quant-slides",
+    crate: "deckcraft-core",
+    name: "Quant Slides",
+    role: "DOCUMENT_ENGINE",
+    category: "DOCS_CRAFTER",
+    memoryMb: 768,
+    description: "Clean-room presentation and pitch deck composer exporting vector slides directly into video timeline chapters.",
+    capabilities: ["Slide Deck Compositor", "Vector Transitions", "Direct Timeline Import"]
   }
 ];
 
@@ -337,7 +435,7 @@ function LandingPage() {
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
   const [currentFrame, setCurrentFrame] = useState<number>(5058); // 00:01:24:18
   const [activeInspectorTab, setActiveInspectorTab] = useState<"color" | "transform" | "audio">("color");
-  const [selectedEngineCategory, setSelectedEngineCategory] = useState<string>("ALL");
+  const [selectedEngineCategory, setSelectedEngineCategory] = useState<EngineCategory>("ALL");
 
   // Playhead auto-scrub loop for interactive preview
   useEffect(() => {
@@ -360,16 +458,7 @@ function LandingPage() {
 
   const filteredEngines = useMemo(() => {
     if (selectedEngineCategory === "ALL") return ARTCRAFT_ENGINES;
-    if (selectedEngineCategory === "TIMELINE") {
-      return ARTCRAFT_ENGINES.filter((e) => e.role === "TIMELINE_CORE" || e.role === "VIDEO_EFFECT");
-    }
-    if (selectedEngineCategory === "COLOR_AUDIO") {
-      return ARTCRAFT_ENGINES.filter((e) => e.role === "COLOR_PIPELINE" || e.role === "AUDIO_DSP");
-    }
-    if (selectedEngineCategory === "GRAPHICS_3D") {
-      return ARTCRAFT_ENGINES.filter((e) => e.role === "GRAPHIC_OVERLAY" || e.role === "3D_PIPELINE" || e.role === "EXPORT_MATRIX");
-    }
-    return ARTCRAFT_ENGINES;
+    return ARTCRAFT_ENGINES.filter((e) => e.category === selectedEngineCategory);
   }, [selectedEngineCategory]);
 
   return (
@@ -416,7 +505,7 @@ function LandingPage() {
               Timeline
             </a>
             <a href="#engines" className="hover:text-[#EFF3F4] transition-colors">
-              ArtCraft Engines
+              ArtCraft Apps
             </a>
             <a href="#export-pipeline" className="hover:text-[#EFF3F4] transition-colors">
               Export
@@ -464,7 +553,7 @@ function LandingPage() {
 
         {/* Hero Subtitle */}
         <p className="text-base sm:text-xl text-[#71767B] max-w-3xl mx-auto leading-relaxed mb-10 font-normal">
-          Professional multi-track timeline, WebCodecs hardware acceleration, 10 ArtCraft Rust/WASM engines, and zero cloud lock-in.
+          Professional multi-track timeline, WebCodecs hardware acceleration, 18 ArtCraft Rust/WASM applications, and zero cloud lock-in.
         </p>
 
         {/* Dual Primary CTAs */}
@@ -500,9 +589,9 @@ function LandingPage() {
             <div className="text-[11px] text-[#71767B]">Hardware decoded AV1, VP9 & H.264</div>
           </div>
           <div className="p-3.5 rounded-xl bg-[#16181C]/60 border border-[#2F3336]/70 min-w-0">
-            <div className="text-[#00BA7C] font-mono text-xs font-semibold">10 WASM Engines</div>
+            <div className="text-[#00BA7C] font-mono text-xs font-semibold">18 WASM Apps</div>
             <div className="text-[#EFF3F4] text-sm font-medium">Sovereign ArtCraft</div>
-            <div className="text-[11px] text-[#71767B]">Sandboxed isolated worker threads</div>
+            <div className="text-[11px] text-[#71767B]">Apache-2.0 isolated worker suite</div>
           </div>
           <div className="p-3.5 rounded-xl bg-[#16181C]/60 border border-[#2F3336]/70 min-w-0">
             <div className="text-[#A855F7] font-mono text-xs font-semibold">0% GPL Contamination</div>
@@ -1139,7 +1228,7 @@ function LandingPage() {
                     "...Without Limits"
                   </div>
                   <div className="w-[30%] h-full rounded bg-[#FF6B35]/25 border border-[#FF6B35]/80 flex items-center px-2 text-[10px] text-[#EFF3F4] truncate">
-                    "10 ArtCraft Engines"
+                    "18 ArtCraft Apps"
                   </div>
                 </div>
               </div>
@@ -1149,21 +1238,21 @@ function LandingPage() {
         </div>
       </section>
 
-      {/* --- 5. 10 ARTCRAFT CREATIVE ENGINES SHOWCASE --- */}
+      {/* --- 5. 18 ARTCRAFT CREATIVE APPLICATIONS SHOWCASE --- */}
       <section id="engines" className="relative z-10 scroll-mt-20 py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="text-center max-w-3xl mx-auto mb-12">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#16181C] border border-[#2F3336] text-xs font-mono text-[#00BA7C] mb-3">
             <CpuIcon className="w-3.5 h-3.5" />
-            <span>Rust / WebAssembly Modular Spine</span>
+            <span>Apache-2.0 Rust / WebAssembly Suite</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#EFF3F4] font-heading">
-            10 Sovereign ArtCraft Creative Engines
+            18 Sovereign ArtCraft Applications
           </h2>
           <p className="mt-3 text-sm sm:text-base text-[#71767B]">
-            Independent, mathematically verified WASM engines running in isolated worker threads with zero cloud dependencies and strict memory limits.
+            Full Apache-2.0 creative and productivity suite (17 ArtCraft apps + LoopCraft) running in isolated browser worker threads with zero cloud dependencies.
           </p>
 
-          {/* Engine Category Filter Tabs */}
+          {/* App Category Filter Tabs */}
           <div className="flex flex-wrap items-center justify-center gap-2 mt-8">
             <button
               onClick={() => setSelectedEngineCategory("ALL")}
@@ -1173,43 +1262,53 @@ function LandingPage() {
                   : "bg-[#16181C] text-[#71767B] hover:text-[#EFF3F4] border border-[#2F3336]"
               }`}
             >
-              All 10 Engines
+              All 18 Apps
             </button>
             <button
-              onClick={() => setSelectedEngineCategory("TIMELINE")}
+              onClick={() => setSelectedEngineCategory("TIMELINE_AUDIO")}
               className={`px-3.5 py-1.5 rounded-full text-xs font-mono transition-colors ${
-                selectedEngineCategory === "TIMELINE"
+                selectedEngineCategory === "TIMELINE_AUDIO"
                   ? "bg-[#1D9BF0] text-white font-semibold shadow-[0_0_15px_rgba(29,155,240,0.3)]"
                   : "bg-[#16181C] text-[#71767B] hover:text-[#EFF3F4] border border-[#2F3336]"
               }`}
             >
-              Timeline & VFX
+              Timeline &amp; Audio
             </button>
             <button
-              onClick={() => setSelectedEngineCategory("COLOR_AUDIO")}
+              onClick={() => setSelectedEngineCategory("PHOTO_VECTOR_3D")}
               className={`px-3.5 py-1.5 rounded-full text-xs font-mono transition-colors ${
-                selectedEngineCategory === "COLOR_AUDIO"
+                selectedEngineCategory === "PHOTO_VECTOR_3D"
                   ? "bg-[#00BA7C] text-white font-semibold shadow-[0_0_15px_rgba(0,186,124,0.3)]"
                   : "bg-[#16181C] text-[#71767B] hover:text-[#EFF3F4] border border-[#2F3336]"
               }`}
             >
-              Color & Audio DSP
+              Photo, Vector &amp; 3D
             </button>
             <button
-              onClick={() => setSelectedEngineCategory("GRAPHICS_3D")}
+              onClick={() => setSelectedEngineCategory("DESIGN_CAD")}
               className={`px-3.5 py-1.5 rounded-full text-xs font-mono transition-colors ${
-                selectedEngineCategory === "GRAPHICS_3D"
+                selectedEngineCategory === "DESIGN_CAD"
                   ? "bg-[#A855F7] text-white font-semibold shadow-[0_0_15px_rgba(168,85,247,0.3)]"
                   : "bg-[#16181C] text-[#71767B] hover:text-[#EFF3F4] border border-[#2F3336]"
               }`}
             >
-              Graphics, 3D & Export
+              Design &amp; CAD
+            </button>
+            <button
+              onClick={() => setSelectedEngineCategory("DOCS_CRAFTER")}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-mono transition-colors ${
+                selectedEngineCategory === "DOCS_CRAFTER"
+                  ? "bg-[#F59E0B] text-black font-semibold shadow-[0_0_15px_rgba(245,158,11,0.3)]"
+                  : "bg-[#16181C] text-[#71767B] hover:text-[#EFF3F4] border border-[#2F3336]"
+              }`}
+            >
+              Docs &amp; App Crafter
             </button>
           </div>
         </div>
 
-        {/* 10 Engines Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+        {/* 18 Apps Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {filteredEngines.map((engine) => (
             <div
               key={engine.id}
@@ -1397,7 +1496,7 @@ function LandingPage() {
               <ul className="space-y-2.5 text-xs text-[#71767B]">
                 <li>
                   <a
-                    href="https://mail.quantrinity.in"
+                    href="https://quantmail.in"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="hover:text-[#EFF3F4] transition-colors"

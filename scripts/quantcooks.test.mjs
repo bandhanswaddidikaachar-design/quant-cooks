@@ -31,6 +31,27 @@ function formatTimecode(frame, fps) {
   return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}:${pad(frames)}`;
 }
 
+const ARTCRAFT_ENGINES = [
+  'quant-photo',
+  'quant-light',
+  'quant-vector',
+  'quant-film',
+  'quant-motion',
+  'quant-sound',
+  'quant-design',
+  'quant-publish',
+  'quant-cad',
+  'quant-animate',
+  'quant-texture',
+  'quant-material',
+  'quant-loop',
+  'quant-craft',
+  'quant-pdf',
+  'quant-word',
+  'quant-sheets',
+  'quant-slides',
+];
+
 describe('QuantCooks NLE Core Arithmetic & Engine Contracts', () => {
   it('MediaTime 120,000-ticks/sec integer division is exact across standard frame rates', () => {
     assert.equal(TICKS_PER_SECOND, 120_000);
@@ -62,26 +83,39 @@ describe('QuantCooks NLE Core Arithmetic & Engine Contracts', () => {
     assert.equal(formatTimecode(108_000, 30), '01:00:00:00');
   });
 
-  it('10 ArtCraft engines are defined with sovereign IDs', () => {
-    const engines = [
-      'quant-photo',
-      'quant-light',
-      'quant-vector',
-      'quant-film',
-      'quant-motion',
-      'quant-sound',
-      'quant-design',
-      'quant-publish',
-      'quant-cad',
-      'quant-animate',
-    ];
-    assert.equal(engines.length, 10);
-    for (const e of engines) {
+  it('all 18 verified Apache-2.0 ArtCraft engines are registered in bridge and manifest', () => {
+    assert.equal(ARTCRAFT_ENGINES.length, 18);
+    const bridgeSrc = readFileSync(
+      resolve(ROOT, 'apps/web/src/lib/engine/artcraft-bridge.ts'),
+      'utf8',
+    );
+    const manifest = JSON.parse(
+      readFileSync(resolve(ROOT, 'REPO_MANIFEST.json'), 'utf8'),
+    );
+    const notices = readFileSync(resolve(ROOT, 'NOTICES.txt'), 'utf8');
+
+    for (const e of ARTCRAFT_ENGINES) {
       assert.ok(e.startsWith('quant-'));
+      assert.ok(bridgeSrc.includes(`'${e}'`), `Bridge missing ${e}`);
+      assert.ok(
+        manifest.upstreams.some(
+          (u) => u.engineId === e && u.license === 'Apache-2.0',
+        ),
+        `REPO_MANIFEST.json missing Apache-2.0 entry for ${e}`,
+      );
+      assert.ok(notices.includes(e), `NOTICES.txt missing ${e}`);
+    }
+
+    const combinedCompliance = `${bridgeSrc}\n${JSON.stringify(manifest)}\n${notices}`.toLowerCase();
+    for (const forbidden of ['tokencraft', 'artcraft-services', 'artcraftx', 'crafthub']) {
+      assert.ok(
+        !combinedCompliance.includes(forbidden),
+        `Excluded repo ${forbidden} must not be present`,
+      );
     }
   });
 
-  it('all 10 ArtCraft worker entrypoints and shared core exist in public static assets', () => {
+  it('all 18 ArtCraft worker entrypoints and shared core exist in public static assets', () => {
     const workerDir = resolve(ROOT, 'apps/web/public/engines/creative/3.0.0');
     const corePath = resolve(workerDir, 'artcraft-worker-core.js');
     assert.ok(existsSync(corePath), 'Expected artcraft-worker-core.js to exist');
@@ -89,19 +123,7 @@ describe('QuantCooks NLE Core Arithmetic & Engine Contracts', () => {
     assert.ok(coreSource.includes('registerArtcraftWorker'));
     assert.ok(coreSource.includes('wasmLoaded: false'));
 
-    const engines = [
-      'quant-photo',
-      'quant-light',
-      'quant-vector',
-      'quant-film',
-      'quant-motion',
-      'quant-sound',
-      'quant-design',
-      'quant-publish',
-      'quant-cad',
-      'quant-animate',
-    ];
-    for (const engineId of engines) {
+    for (const engineId of ARTCRAFT_ENGINES) {
       const workerPath = resolve(workerDir, `${engineId}.worker.js`);
       assert.ok(existsSync(workerPath), `Missing worker entrypoint: ${engineId}.worker.js`);
       const src = readFileSync(workerPath, 'utf8');

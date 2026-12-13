@@ -1,4 +1,5 @@
-import { Boxes, Cpu, Film, Music, Trash2, Type, X } from 'lucide-react'
+import { useState } from 'react'
+import { Boxes, ChevronDown, ChevronRight, Cpu, Film, Music, Trash2, Type, X } from 'lucide-react'
 import { ARTCRAFT_ATTACHMENT_SPECS } from '../../lib/engine/artcraft-bridge'
 import {
   TRACK_COLORS,
@@ -7,6 +8,54 @@ import {
   type ClipTransform,
   type EditorClip,
 } from './types'
+
+const CREATIVE_STUDIO_GROUPS: ReadonlyArray<{
+  readonly id: string
+  readonly label: string
+  readonly engineIds: readonly string[]
+}> = [
+  {
+    id: 'timeline-audio',
+    label: 'Timeline & Audio',
+    engineIds: ['quant-film', 'quant-motion', 'quant-animate', 'quant-sound', 'quant-loop'],
+  },
+  {
+    id: 'photo-vector-3d',
+    label: 'Photo, Vector & 3D',
+    engineIds: ['quant-photo', 'quant-light', 'quant-vector', 'quant-texture', 'quant-material'],
+  },
+  {
+    id: 'design-cad',
+    label: 'Design & CAD',
+    engineIds: ['quant-design', 'quant-publish', 'quant-cad'],
+  },
+  {
+    id: 'docs-crafter',
+    label: 'Docs & App Crafter',
+    engineIds: ['quant-craft', 'quant-pdf', 'quant-word', 'quant-sheets', 'quant-slides'],
+  },
+]
+
+const ENGINE_DISPLAY_NAMES: Readonly<Record<string, string>> = {
+  'quant-photo': 'Quant Photo',
+  'quant-light': 'Quant Light',
+  'quant-vector': 'Quant Vector',
+  'quant-film': 'Quant Film',
+  'quant-motion': 'Quant Motion',
+  'quant-sound': 'Quant Sound',
+  'quant-design': 'Quant Design',
+  'quant-publish': 'Quant Publish',
+  'quant-cad': 'Quant CAD',
+  'quant-animate': 'Quant Animate',
+  'quant-texture': 'Quant Texture',
+  'quant-material': 'Quant Material',
+  'quant-loop': 'Quant Loop',
+  'quant-craft': 'Quant Craft',
+  'quant-pdf': 'Quant PDF',
+  'quant-word': 'Quant Word',
+  'quant-sheets': 'Quant Sheets',
+  'quant-slides': 'Quant Slides',
+}
 
 export interface InspectorPanelProps {
   selectedClip: EditorClip | null
@@ -100,7 +149,19 @@ export function InspectorPanel({
   onRemoveEffect,
   onAddKeyframe,
 }: InspectorPanelProps) {
+  const [openGroups, setOpenGroups] = useState<Readonly<Record<string, boolean>>>({
+    'timeline-audio': true,
+    'photo-vector-3d': false,
+    'design-cad': false,
+    'docs-crafter': false,
+  })
+
+  const toggleGroup = (groupId: string) => {
+    setOpenGroups((prev) => ({ ...prev, [groupId]: !prev[groupId] }))
+  }
+
   if (!selectedClip) {
+    const totalEngines = Object.keys(ARTCRAFT_ATTACHMENT_SPECS).length
     return (
       <section className="flex h-full min-h-0 min-w-0 flex-col bg-[#16181C]">
         <div className="shrink-0 border-b border-[#2F3336] px-3 py-1.5">
@@ -122,25 +183,66 @@ export function InspectorPanel({
           </Row>
 
           <div className="pt-2">
-            <p className="mb-1.5 flex items-center gap-1 font-mono text-[9px] tracking-[0.12em] text-[#53585E] uppercase">
-              <Cpu className="h-2.5 w-2.5" />
-              ArtCraft engines
-            </p>
-            <ul className="space-y-1">
-              {Object.values(ARTCRAFT_ATTACHMENT_SPECS).map((spec) => (
-                <li
-                  key={spec.engineId}
-                  className="flex items-center justify-between gap-2 rounded border border-[#2F3336] bg-[#202327]/40 px-1.5 py-1"
-                >
-                  <span className="truncate text-[10px] text-[#EFF3F4]">
-                    {spec.engineId.replace('quant-', 'Quant ')}
-                  </span>
-                  <span className="shrink-0 font-mono text-[8px] text-[#53585E]">
-                    {spec.memoryLimitMb}MB
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <p className="flex items-center gap-1 font-mono text-[9px] tracking-[0.12em] text-[#53585E] uppercase">
+                <Cpu className="h-2.5 w-2.5" />
+                Creative Studio
+              </p>
+              <span className="rounded border border-[#2F3336] bg-[#202327]/50 px-1.5 py-0.5 font-mono text-[8px] text-[#00BA7C]">
+                {totalEngines} apps
+              </span>
+            </div>
+            <div className="space-y-1.5">
+              {CREATIVE_STUDIO_GROUPS.map((group) => {
+                const isOpen = Boolean(openGroups[group.id])
+                return (
+                  <div
+                    key={group.id}
+                    className="rounded border border-[#2F3336] bg-[#202327]/30"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => toggleGroup(group.id)}
+                      aria-expanded={isOpen}
+                      className="flex w-full items-center justify-between gap-2 px-2 py-1.5 text-left transition-colors hover:bg-[#202327]/60"
+                    >
+                      <span className="flex min-w-0 items-center gap-1.5 font-mono text-[9px] font-medium text-[#EFF3F4]">
+                        {isOpen ? (
+                          <ChevronDown className="h-3 w-3 shrink-0 text-[#FF6B35]" />
+                        ) : (
+                          <ChevronRight className="h-3 w-3 shrink-0 text-[#71767B]" />
+                        )}
+                        <span className="truncate">{group.label}</span>
+                      </span>
+                      <span className="shrink-0 font-mono text-[8px] text-[#71767B]">
+                        {group.engineIds.length}
+                      </span>
+                    </button>
+                    {isOpen && (
+                      <ul className="space-y-1 border-t border-[#2F3336]/70 px-1.5 py-1.5">
+                        {group.engineIds.map((engineId) => {
+                          const spec = ARTCRAFT_ATTACHMENT_SPECS[engineId]
+                          if (!spec) return null
+                          return (
+                            <li
+                              key={spec.engineId}
+                              className="flex items-center justify-between gap-2 rounded bg-[#000000]/40 px-1.5 py-1"
+                            >
+                              <span className="truncate text-[10px] text-[#EFF3F4]">
+                                {ENGINE_DISPLAY_NAMES[spec.engineId] ?? spec.engineId}
+                              </span>
+                              <span className="shrink-0 font-mono text-[8px] text-[#53585E]">
+                                {spec.memoryLimitMb}MB
+                              </span>
+                            </li>
+                          )
+                        })}
+                      </ul>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
           </div>
 
           <p className="pt-1 text-[9px] leading-relaxed text-[#53585E]">

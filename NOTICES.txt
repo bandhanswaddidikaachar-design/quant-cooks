@@ -13,3 +13,25 @@ This product includes software developed by:
 3. QuantStudio Creative Engines
    License: MIT
    Copyright (c) 2026 Quantrinity Lab
+
+4. ArtCraft Creative & Productivity Application Contracts (storytold, 18 Apache-2.0 repositories)
+   License: Apache-2.0
+   Verified upstreams:
+   - storytold/photocraft (https://github.com/storytold/photocraft) — quant-photo
+   - storytold/lightcraft (https://github.com/storytold/lightcraft) — quant-light
+   - storytold/vectorcraft (https://github.com/storytold/vectorcraft) — quant-vector
+   - storytold/filmcraft (https://github.com/storytold/filmcraft) — quant-film
+   - storytold/effectcraft (https://github.com/storytold/effectcraft) — quant-motion
+   - storytold/soundcraft (https://github.com/storytold/soundcraft) — quant-sound
+   - storytold/figcraft (https://github.com/storytold/figcraft) — quant-design
+   - storytold/designcraft (https://github.com/storytold/designcraft) — quant-publish
+   - storytold/cadcraft (https://github.com/storytold/cadcraft) — quant-cad
+   - storytold/anicraft (https://github.com/storytold/anicraft) — quant-animate
+   - storytold/texturecraft (https://github.com/storytold/texturecraft) — quant-texture
+   - storytold/materialcraft (https://github.com/storytold/materialcraft) — quant-material
+   - storytold/loopcraft (https://github.com/storytold/loopcraft) — quant-loop
+   - storytold/craft-anything (https://github.com/storytold/craft-anything) — quant-craft
+   - storytold/pdfcraft (https://github.com/storytold/pdfcraft) — quant-pdf
+   - storytold/wordcraft (https://github.com/storytold/wordcraft) — quant-word
+   - storytold/gridcraft (https://github.com/storytold/gridcraft) — quant-sheets
+   - storytold/deckcraft (https://github.com/storytold/deckcraft) — quant-slides

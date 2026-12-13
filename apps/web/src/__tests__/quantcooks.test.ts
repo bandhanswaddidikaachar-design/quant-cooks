@@ -13,7 +13,7 @@ import {
 } from '../components/editor/types'
 
 describe('QuantCooks Creative Platform', () => {
-  it('registers all 10 sovereign ArtCraft engines', () => {
+  it('registers all 18 sovereign ArtCraft engines', () => {
     const expected = [
       'quant-photo',
       'quant-light',
@@ -25,8 +25,17 @@ describe('QuantCooks Creative Platform', () => {
       'quant-publish',
       'quant-cad',
       'quant-animate',
+      'quant-texture',
+      'quant-material',
+      'quant-loop',
+      'quant-craft',
+      'quant-pdf',
+      'quant-word',
+      'quant-sheets',
+      'quant-slides',
     ]
 
+    expect(Object.keys(ARTCRAFT_ATTACHMENT_SPECS).length).toBe(18)
     for (const id of expected) {
       expect(ARTCRAFT_ATTACHMENT_SPECS[id]).toBeDefined()
       expect(ARTCRAFT_ATTACHMENT_SPECS[id]?.engineId).toBe(id)
@@ -36,7 +45,7 @@ describe('QuantCooks Creative Platform', () => {
 
   it('artcraftBridge honestly reports UNAVAILABLE when WASM workers are absent', async () => {
     const statuses = await artcraftBridge.attachAllEngines()
-    expect(statuses.length).toBe(10)
+    expect(statuses.length).toBe(18)
     expect(statuses.every((attached) => attached === false)).toBe(true)
 
     const res = await artcraftBridge.sendCommand('quant-film', 'apply-lut', {
