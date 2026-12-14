@@ -494,15 +494,18 @@ function LandingPage() {
           </Link>
 
           {/* Navigation Links */}
-          <nav className="hidden md:flex items-center gap-7 text-xs font-medium text-[#71767B]">
+          <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-[#71767B]">
+            <Link to="/projects" className="text-[#EFF3F4] hover:text-[#FF6B35] transition-colors">
+              Projects
+            </Link>
+            <Link to="/create" className="text-[#EFF3F4] hover:text-[#FF6B35] transition-colors">
+              AI Studio
+            </Link>
             <a href="#features" className="hover:text-[#EFF3F4] transition-colors">
               Features
             </a>
             <a href="#templates" className="hover:text-[#EFF3F4] transition-colors">
               Templates
-            </a>
-            <a href="#timeline-showcase" className="hover:text-[#EFF3F4] transition-colors">
-              Timeline
             </a>
             <a href="#engines" className="hover:text-[#EFF3F4] transition-colors">
               ArtCraft Apps
@@ -510,21 +513,26 @@ function LandingPage() {
             <a href="#export-pipeline" className="hover:text-[#EFF3F4] transition-colors">
               Export
             </a>
-            <a href="#architecture" className="hover:text-[#EFF3F4] transition-colors">
-              Docs
-            </a>
           </nav>
 
           {/* Action / Primary Pill */}
-          <div className="flex items-center gap-3">
-            <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#16181C] border border-[#2F3336] text-[11px] font-mono text-[#71767B]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#00BA7C] animate-pulse" />
-              <span>QuantStudio Connected</span>
-            </div>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Link
+              to="/projects"
+              className="md:hidden inline-flex min-h-11 items-center px-3 rounded-full bg-[#16181C] border border-[#2F3336] text-[#EFF3F4] text-xs font-medium"
+            >
+              Projects
+            </Link>
+            <Link
+              to="/create"
+              className="hidden sm:inline-flex min-h-11 md:min-h-0 items-center px-3.5 py-2 rounded-full bg-[#16181C] border border-[#2F3336] hover:border-[#FF6B35]/60 text-[#EFF3F4] text-xs font-medium transition-colors"
+            >
+              AI Studio
+            </Link>
 
             <Link
               to="/editor"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FF6B35] hover:bg-[#ff7b4b] text-white text-xs font-semibold shadow-[0_0_20px_rgba(255,107,53,0.35)] transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="inline-flex min-h-11 md:min-h-0 items-center gap-2 px-4 py-2 rounded-full bg-[#FF6B35] hover:bg-[#ff7b4b] text-white text-xs font-semibold shadow-[0_0_20px_rgba(255,107,53,0.35)] transition-all hover:scale-[1.02] active:scale-[0.98]"
             >
               <span>Open Editor</span>
               <ChevronRight className="w-3.5 h-3.5" />
@@ -556,24 +564,32 @@ function LandingPage() {
           Professional multi-track timeline, WebCodecs hardware acceleration, 18 ArtCraft Rust/WASM applications, and zero cloud lock-in.
         </p>
 
-        {/* Dual Primary CTAs */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-md mx-auto mb-16">
+        {/* Primary CTAs */}
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 max-w-2xl mx-auto mb-16">
           <Link
             to="/editor"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-full bg-[#FF6B35] hover:bg-[#ff7b4b] text-white text-sm font-semibold shadow-[0_0_30px_rgba(255,107,53,0.4)] transition-all hover:scale-[1.02] active:scale-[0.98]"
+            className="w-full sm:w-auto min-h-11 inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-[#FF6B35] hover:bg-[#ff7b4b] text-white text-sm font-semibold shadow-[0_0_30px_rgba(255,107,53,0.4)] transition-all hover:scale-[1.02] active:scale-[0.98]"
           >
             <PlayIcon className="w-4 h-4 fill-current" />
             <span>Launch Editor</span>
             <ChevronRight className="w-4 h-4 ml-0.5" />
           </Link>
 
-          <a
-            href="#templates"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#16181C] hover:bg-[#202327] border border-[#2F3336] hover:border-[#71767B] text-[#EFF3F4] text-sm font-medium transition-all"
+          <Link
+            to="/create"
+            className="w-full sm:w-auto min-h-11 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#16181C] hover:bg-[#202327] border border-[#2F3336] hover:border-[#FF6B35] text-[#EFF3F4] text-sm font-medium transition-all"
+          >
+            <span>AI Studio</span>
+            <ChevronRight className="w-3.5 h-3.5" />
+          </Link>
+
+          <Link
+            to="/projects"
+            className="w-full sm:w-auto min-h-11 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#16181C] hover:bg-[#202327] border border-[#2F3336] hover:border-[#1D9BF0] text-[#EFF3F4] text-sm font-medium transition-all"
           >
             <LayersIcon className="w-4 h-4 text-[#1D9BF0]" />
-            <span>Explore Templates</span>
-          </a>
+            <span>Projects &amp; Blueprints</span>
+          </Link>
         </div>
 
         {/* Metrics & Architecture Badges */}

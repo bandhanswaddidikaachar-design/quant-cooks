@@ -131,4 +131,19 @@ describe('QuantCooks NLE Core Arithmetic & Engine Contracts', () => {
       assert.ok(src.includes(engineId));
     }
   });
+
+  it('studio routes (/projects, /create), localStorage persistence, and real WebM export exist cleanly', () => {
+    const projectsStore = readFileSync(resolve(ROOT, 'apps/web/src/lib/storage/projects.ts'), 'utf8');
+    const createRoute = readFileSync(resolve(ROOT, 'apps/web/src/routes/create.tsx'), 'utf8');
+    const projectsRoute = readFileSync(resolve(ROOT, 'apps/web/src/routes/projects.tsx'), 'utf8');
+    const header = readFileSync(resolve(ROOT, 'apps/web/src/components/editor/EditorHeader.tsx'), 'utf8');
+    const editorRoute = readFileSync(resolve(ROOT, 'apps/web/src/routes/editor.tsx'), 'utf8');
+
+    assert.ok(projectsStore.includes('quantcooks.projects.v1'));
+    assert.ok(createRoute.includes("https://ai.quantrinity.in/v1/chat/completions"));
+    assert.ok(projectsRoute.includes('createProjectFromTemplate'));
+    assert.ok(header.includes('MediaRecorder'));
+    assert.ok(header.includes('Render & Download WebM'));
+    assert.ok(editorRoute.includes('saveProject'));
+  });
 });

@@ -13,6 +13,15 @@ import { MultiTrackTimeline } from '../components/editor/MultiTrackTimeline'
 import { artcraftBridge } from '../lib/engine/artcraft-bridge'
 import { quantStudioClient } from '../lib/platform/client'
 import {
+  DEFAULT_PROJECT_FPS,
+  createBaseClips,
+  createBaseTracks,
+  generateProjectId,
+  loadProject,
+  resolveTemplateAspect,
+  saveProject,
+} from '../lib/storage/projects'
+import {
   createDefaultTransform,
   secondsToFrames,
   type AspectPreset,
@@ -23,102 +32,19 @@ import {
 } from '../components/editor/types'
 
 export const Route = createFileRoute('/editor')({
-  validateSearch: (search: Record<string, unknown>): { template?: string } => ({
+  validateSearch: (search: Record<string, unknown>): { project?: string; template?: string } => ({
+    project: typeof search.project === 'string' ? search.project : undefined,
     template: typeof search.template === 'string' ? search.template : undefined,
   }),
   component: Editor,
 })
 
-const FPS = 30
+const FPS = DEFAULT_PROJECT_FPS
 const DEFAULT_TOTAL_FRAMES = FPS * 60
 
 interface EditorProject {
   tracks: EditorTrack[]
   clips: EditorClip[]
-}
-
-const TEMPLATE_ASPECT: Record<string, AspectPreset> = {
-  shorts: '9:16',
-  reels: '9:16',
-  cinema: '16:9',
-  youtube: '16:9',
-  podcast: '16:9',
-  captions: '16:9',
-}
-
-function baseTracks(): EditorTrack[] {
-  return [
-    { id: 'V2', name: 'Overlay', type: 'VIDEO', index: 0, muted: false, locked: false },
-    { id: 'V1', name: 'Main Video', type: 'VIDEO', index: 1, muted: false, locked: false },
-    { id: 'A1', name: 'Primary Audio', type: 'AUDIO', index: 2, muted: false, locked: false },
-    { id: 'A2', name: 'BGM / SFX', type: 'AUDIO', index: 3, muted: false, locked: false },
-    { id: 'C1', name: 'Subtitles', type: 'CAPTION', index: 4, muted: false, locked: false },
-  ]
-}
-
-function baseClips(template?: string): EditorClip[] {
-  const hook =
-    template === 'shorts' || template === 'reels'
-      ? 'Wait for the drop.'
-      : 'Three minutes that change the edit.'
-  return [
-    {
-      id: 'clip-open',
-      trackId: 'V1',
-      trackType: 'VIDEO',
-      assetId: null,
-      name: 'Opening Shot',
-      startFrame: 0,
-      durationFrames: FPS * 6,
-      transform: createDefaultTransform(),
-      effects: [],
-    },
-    {
-      id: 'clip-main',
-      trackId: 'V1',
-      trackType: 'VIDEO',
-      assetId: null,
-      name: 'Main Sequence',
-      startFrame: FPS * 6,
-      durationFrames: FPS * 14,
-      transform: createDefaultTransform(),
-      effects: [],
-    },
-    {
-      id: 'clip-overlay',
-      trackId: 'V2',
-      trackType: 'VIDEO',
-      assetId: null,
-      name: 'Lower Third',
-      startFrame: FPS * 8,
-      durationFrames: FPS * 5,
-      transform: { ...createDefaultTransform(), posY: 32, scale: 60 },
-      effects: [],
-    },
-    {
-      id: 'clip-bed',
-      trackId: 'A2',
-      trackType: 'AUDIO',
-      assetId: null,
-      name: 'Neon Drift',
-      startFrame: 0,
-      durationFrames: FPS * 20,
-      transform: { ...createDefaultTransform(), volume: 45 },
-      effects: [],
-    },
-    {
-      id: 'clip-caption',
-      trackId: 'C1',
-      trackType: 'CAPTION',
-      assetId: null,
-      name: 'Caption 1',
-      startFrame: FPS * 2,
-      durationFrames: FPS * 4,
-      transform: createDefaultTransform(),
-      captionText: hook,
-      effects: [],
-    },
-  ]
 }
 
 function cloneProject(project: EditorProject): EditorProject {
@@ -134,15 +60,17 @@ function cloneProject(project: EditorProject): EditorProject {
 
 function Editor() {
   const search = Route.useSearch()
+  const requestedProjectId = search.project
   const template = search.template
 
-  const [aspect, setAspect] = useState<AspectPreset>(
-    template ? (TEMPLATE_ASPECT[template] ?? '16:9') : '16:9',
-  )
+  const [projectId, setProjectId] = useState<string>(requestedProjectId ?? '')
+  const [savedAt, setSavedAt] = useState<string | null>(null)
+  const hydratedRef = useRef(false)
+  const [aspect, setAspect] = useState<AspectPreset>(resolveTemplateAspect(template))
   const [projectTitle, setProjectTitle] = useState('Untitled QuantCooks Project')
   const [project, setProject] = useState<EditorProject>(() => ({
-    tracks: baseTracks(),
-    clips: baseClips(template),
+    tracks: createBaseTracks(),
+    clips: createBaseClips(template),
   }))
   const [assets, setAssets] = useState<MediaAsset[]>([])
   const [selectedClipId, setSelectedClipId] = useState<string | null>(null)
@@ -154,6 +82,46 @@ function Editor() {
   const [proxyMode, setProxyMode] = useState(false)
   const [history, setHistory] = useState<EditorProject[]>([])
   const [future, setFuture] = useState<EditorProject[]>([])
+
+  // Client-only hydration from localStorage so SSR stays deterministic.
+  useEffect(() => {
+    if (requestedProjectId) {
+      const existing = loadProject(requestedProjectId)
+      if (existing) {
+        setProjectId(existing.id)
+        setProjectTitle(existing.title)
+        setAspect(existing.aspect)
+        setProject({ tracks: existing.tracks, clips: existing.clips })
+        setSavedAt(existing.updatedAt)
+        hydratedRef.current = true
+        return
+      }
+      setProjectId(requestedProjectId)
+    } else if (!projectId) {
+      setProjectId(generateProjectId())
+    }
+    hydratedRef.current = true
+  }, [requestedProjectId])
+
+  // Debounced autosave to quantcooks.projects.v1 in localStorage.
+  useEffect(() => {
+    if (!hydratedRef.current || !projectId) return
+    const timer = window.setTimeout(() => {
+      const stamp = new Date().toISOString()
+      saveProject({
+        id: projectId,
+        title: projectTitle,
+        aspect,
+        fps: FPS,
+        template,
+        updatedAt: stamp,
+        tracks: project.tracks,
+        clips: project.clips,
+      })
+      setSavedAt(stamp)
+    }, 500)
+    return () => window.clearTimeout(timer)
+  }, [aspect, project, projectId, projectTitle, template])
 
   const totalFrames = useMemo(() => {
     const end = project.clips.reduce(
@@ -523,6 +491,9 @@ function Editor() {
         onProjectTitleChange={setProjectTitle}
         fps={FPS}
         aspect={aspect}
+        clips={project.clips}
+        tracks={project.tracks}
+        savedAt={savedAt}
         canUndo={history.length > 0}
         canRedo={future.length > 0}
         totalFrames={totalFrames}
