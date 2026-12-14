@@ -267,11 +267,15 @@ export function EditorHeader({
     setDownloadedSize(null)
     cleanupDownloadUrl()
     setExportOpen(true)
+  }, [cleanupDownloadUrl])
+
+  const probeLocalEngine = useCallback(() => {
+    setStudioOnline(null)
     quantStudioClient
       .getEngineLaunchPlan('quant-film')
       .then(() => setStudioOnline(true))
       .catch(() => setStudioOnline(false))
-  }, [cleanupDownloadUrl])
+  }, [])
 
   const closeExport = useCallback(() => {
     cancelRenderRef.current = true
@@ -307,23 +311,8 @@ export function EditorHeader({
       audioCodec: preset.audioCodec,
       estimatedBytes: estimateBytes(selected, totalFrames, fps),
     }
-    try {
-      const remote = await quantStudioClient.planExport('local-draft', {
-        videoCodec: preset.videoCodec === 'prores' ? 'openh264' : preset.videoCodec,
-        audioCodec: preset.audioCodec === 'aac' ? 'aac-fdk-free' : preset.audioCodec,
-        width: localEstimate.width,
-        height: localEstimate.height,
-        fps,
-      })
-      const accepted = (remote as { accepted?: boolean }).accepted
-      setStudioOnline(accepted !== false)
-      setPlan(localEstimate)
-    } catch {
-      setStudioOnline(false)
-      setPlan(localEstimate)
-    } finally {
-      setBusy(false)
-    }
+    setPlan(localEstimate)
+    setBusy(false)
   }, [aspect, fps, preset, selected, totalFrames])
 
   const downloadTimelineJson = useCallback(() => {
@@ -702,15 +691,24 @@ export function EditorHeader({
                     {mediaRecorderSupported ? 'Supported' : 'Unavailable'}
                   </span>
                 </div>
-                <div>
-                  QuantStudio local daemon:{' '}
-                  <span className={studioOnline ? 'text-[#00BA7C]' : 'text-[#71767B]'}>
-                    {studioOnline === null
-                      ? 'Checking...'
-                      : studioOnline
-                        ? 'Connected'
-                        : 'Offline (using local browser render)'}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span>
+                    QuantStudio local daemon:{' '}
+                    <span className={studioOnline === true ? 'text-[#00BA7C]' : 'text-[#71767B]'}>
+                      {studioOnline === null
+                        ? 'Standby (using browser WebM render)'
+                        : studioOnline
+                          ? 'Connected (:4260)'
+                          : 'Offline (using local browser render)'}
+                    </span>
                   </span>
+                  <button
+                    type="button"
+                    onClick={probeLocalEngine}
+                    className="rounded border border-[#2F3336] px-2 py-0.5 text-[10px] text-[#EFF3F4] hover:border-[#FF6B35]/60"
+                  >
+                    Check Local Engine (:4260)
+                  </button>
                 </div>
               </div>
             </details>

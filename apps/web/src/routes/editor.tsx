@@ -80,6 +80,7 @@ function Editor() {
   const [snapEnabled, setSnapEnabled] = useState(true)
   const [rippleEnabled, setRippleEnabled] = useState(false)
   const [proxyMode, setProxyMode] = useState(false)
+  const [mobilePane, setMobilePane] = useState<'stage' | 'media' | 'inspector'>('stage')
   const [history, setHistory] = useState<EditorProject[]>([])
   const [future, setFuture] = useState<EditorProject[]>([])
 
@@ -501,7 +502,109 @@ function Editor() {
         onRedo={redo}
       />
 
-      <div className="min-h-0 min-w-0 flex-1">
+      <nav
+        aria-label="Editor panels"
+        className="flex shrink-0 border-b border-[#2F3336] bg-[#0B0D0E] px-2 py-1.5 gap-1.5 md:hidden"
+      >
+        {(
+          [
+            ['stage', 'Stage & Timeline'],
+            ['media', 'Media & Apps'],
+            ['inspector', 'Inspector'],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setMobilePane(id)}
+            aria-pressed={mobilePane === id}
+            className={`min-h-11 flex-1 rounded-lg border px-2 text-xs font-semibold transition-colors ${
+              mobilePane === id
+                ? 'border-[#FF6B35] bg-[#FF6B35]/15 text-[#EFF3F4]'
+                : 'border-[#2F3336] bg-[#16181C] text-[#71767B]'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
+
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col md:hidden">
+        {mobilePane === 'stage' && (
+          <>
+            <div className="min-h-0 flex-[3] overflow-hidden border-b border-[#2F3336]">
+              <VideoPreviewPlayer
+                assets={assets}
+                clips={project.clips}
+                playheadFrame={playheadFrame}
+                totalFrames={totalFrames}
+                isPlaying={isPlaying}
+                fps={FPS}
+                aspect={aspect}
+                proxyMode={proxyMode}
+                onTogglePlay={togglePlay}
+                onSeek={seek}
+                onSetAspect={setAspect}
+                onToggleProxy={() => setProxyMode((value) => !value)}
+              />
+            </div>
+            <div className="min-h-0 flex-[2] overflow-hidden">
+              <MultiTrackTimeline
+                tracks={project.tracks}
+                clips={project.clips}
+                playheadFrame={playheadFrame}
+                totalFrames={totalFrames}
+                fps={FPS}
+                zoom={zoom}
+                snapEnabled={snapEnabled}
+                rippleEnabled={rippleEnabled}
+                selectedClipId={selectedClipId}
+                onSeek={seek}
+                onSetZoom={setZoom}
+                onToggleSnap={() => setSnapEnabled((value) => !value)}
+                onToggleRipple={() => setRippleEnabled((value) => !value)}
+                onSplitAtPlayhead={splitAtPlayhead}
+                onDeleteSelected={deleteSelected}
+                onAddCaptionClip={addCaptionClip}
+                onSelectClip={setSelectedClipId}
+                onMoveClip={moveClip}
+                onTrimClip={trimClip}
+                onToggleMute={toggleTrackMute}
+                onToggleLock={toggleTrackLock}
+              />
+            </div>
+          </>
+        )}
+        {mobilePane === 'media' && (
+          <div className="min-h-0 flex-1 overflow-auto">
+            <MediaBrowser
+              assets={assets}
+              selectedClipId={selectedClipId}
+              onImportAsset={importAsset}
+              onRemoveAsset={removeAsset}
+              onAddAssetToTimeline={addAssetToTimeline}
+              onApplyEffect={applyEffect}
+              onAddTitle={addTitle}
+            />
+          </div>
+        )}
+        {mobilePane === 'inspector' && (
+          <div className="min-h-0 flex-1 overflow-auto">
+            <InspectorPanel
+              selectedClip={selectedClip}
+              fps={FPS}
+              aspect={aspect}
+              totalFrames={totalFrames}
+              onPatchTransform={patchTransform}
+              onPatchCaption={patchCaption}
+              onRemoveEffect={removeEffect}
+              onAddKeyframe={addKeyframe}
+            />
+          </div>
+        )}
+      </div>
+
+      <div className="hidden min-h-0 min-w-0 flex-1 md:block">
         <ResizablePanelGroup orientation="vertical" className="h-full w-full">
           <ResizablePanel defaultSize="62%" minSize="30%" className="min-h-0 min-w-0">
             <ResizablePanelGroup orientation="horizontal" className="h-full w-full">

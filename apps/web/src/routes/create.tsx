@@ -200,7 +200,10 @@ function AiCreateStudio() {
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-[#FF6B35] shrink-0" />
-                <h1 className="truncate text-sm sm:text-base font-bold tracking-tight">QuantCooks AI Studio</h1>
+                <h1 className="truncate text-sm sm:text-base font-bold tracking-tight">
+                  <span className="sm:hidden">AI Studio</span>
+                  <span className="hidden sm:inline">QuantCooks AI Studio</span>
+                </h1>
               </div>
               <p className="hidden sm:block text-[11px] font-mono text-[#71767B]">
                 Routed exclusively via https://ai.quantrinity.in/v1 · Zero client secrets
