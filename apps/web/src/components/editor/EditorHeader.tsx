@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react'
 import { quantStudioClient } from '../../lib/platform/client'
+import { QuantIdAuthControl } from '../auth/QuantIdAuthControl'
 import {
   ASPECT_DIMENSIONS,
   EXPORT_PRESETS,
@@ -527,6 +528,7 @@ export function EditorHeader({
       </nav>
 
       <div className="ml-auto flex items-center gap-1.5">
+        <QuantIdAuthControl compact />
         <Link
           to="/projects"
           aria-label="Projects hub"

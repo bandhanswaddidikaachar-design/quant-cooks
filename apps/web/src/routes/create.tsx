@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { createProjectFromTemplate } from '../lib/storage/projects'
 import type { AspectPreset } from '../components/editor/types'
+import { QuantIdAuthControl } from '../components/auth/QuantIdAuthControl'
 
 export const Route = createFileRoute('/create')({
   component: AiCreateStudio,
@@ -212,6 +213,7 @@ function AiCreateStudio() {
           </div>
 
           <div className="flex items-center gap-2">
+            <QuantIdAuthControl />
             <Link
               to="/projects"
               className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#2F3336] bg-[#16181C] px-3.5 text-xs font-medium text-[#EFF3F4] hover:border-[#3E4247] sm:min-h-9"

@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useEffect, useMemo } from "react";
+import { QuantIdAuthControl } from "../components/auth/QuantIdAuthControl";
 
 export const Route = createFileRoute("/")({
   component: LandingPage,
@@ -517,6 +518,7 @@ function LandingPage() {
 
           {/* Action / Primary Pill */}
           <div className="flex items-center gap-2 sm:gap-3">
+            <QuantIdAuthControl />
             <Link
               to="/projects"
               className="md:hidden inline-flex min-h-11 items-center px-3 rounded-full bg-[#16181C] border border-[#2F3336] text-[#EFF3F4] text-xs font-medium"

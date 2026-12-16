@@ -1,0 +1,44 @@
+/**
+ * QuantID (QuantMail) OpenID Connect configuration for QuantCooks web.
+ *
+ * Public PKCE client registered as `quantcooks` with redirect URI
+ * `https://cooks.quantrinity.in/auth/quantid/callback` and
+ * token_endpoint_auth_method `none`.
+ */
+
+const ENV = (import.meta.env ?? {}) as Record<string, string | undefined>
+
+function readString(value: string | undefined, fallback: string): string {
+  const trimmed = (value ?? '').trim()
+  return trimmed || fallback
+}
+
+export const QUANTID_ISSUER = readString(
+  ENV.VITE_QUANTID_ISSUER,
+  'https://id.quantmail.in/oidc',
+).replace(/\/+$/, '')
+
+export const QUANTID_CLIENT_ID = readString(
+  ENV.VITE_QUANTID_CLIENT_ID,
+  'quantcooks',
+)
+
+export const QUANTID_SCOPES = ['openid', 'profile', 'email'] as const
+
+export const QUANTID_WEB_REDIRECT_PATH = '/auth/quantid/callback'
+
+export const QUANTID_SESSION_STORAGE_KEY = 'quantcooks.session'
+export const QUANTID_PENDING_STORAGE_KEY = 'quantcooks.quantid.pending'
+
+export function getQuantIdRedirectUri(): string {
+  const configured = (ENV.VITE_QUANTID_REDIRECT_URI ?? '').trim()
+  if (configured) return configured
+  if (typeof window !== 'undefined' && window.location?.origin) {
+    return `${window.location.origin}${QUANTID_WEB_REDIRECT_PATH}`
+  }
+  throw new Error('Quant ID redirect URI is not available outside the browser')
+}
+
+export function getQuantIdDiscoveryUrl(): string {
+  return `${QUANTID_ISSUER}/.well-known/openid-configuration`
+}

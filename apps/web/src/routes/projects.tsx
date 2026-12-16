@@ -16,6 +16,7 @@ import {
   listProjects,
   type QuantCooksProjectRecord,
 } from '../lib/storage/projects'
+import { QuantIdAuthControl } from '../components/auth/QuantIdAuthControl'
 
 export const Route = createFileRoute('/projects')({
   component: ProjectsHub,
@@ -102,6 +103,7 @@ function ProjectsHub() {
           </div>
 
           <div className="flex items-center gap-2">
+            <QuantIdAuthControl />
             <Link
               to="/create"
               className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#2F3336] bg-[#16181C] px-3.5 text-xs font-medium text-[#EFF3F4] hover:border-[#FF6B35]/60 sm:min-h-9"

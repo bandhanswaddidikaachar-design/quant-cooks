@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as CreateRouteImport } from './routes/create'
 import { Route as EditorRouteImport } from './routes/editor'
 import { Route as ProjectsRouteImport } from './routes/projects'
+import { Route as AuthQuantidCallbackRouteImport } from './routes/auth.quantid.callback'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,18 +35,25 @@ const ProjectsRoute = ProjectsRouteImport.update({
   path: '/projects',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthQuantidCallbackRoute = AuthQuantidCallbackRouteImport.update({
+  id: '/auth/quantid/callback',
+  path: '/auth/quantid/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/create': typeof CreateRoute
   '/editor': typeof EditorRoute
   '/projects': typeof ProjectsRoute
+  '/auth/quantid/callback': typeof AuthQuantidCallbackRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/create': typeof CreateRoute
   '/editor': typeof EditorRoute
   '/projects': typeof ProjectsRoute
+  '/auth/quantid/callback': typeof AuthQuantidCallbackRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -53,13 +61,21 @@ export interface FileRoutesById {
   '/create': typeof CreateRoute
   '/editor': typeof EditorRoute
   '/projects': typeof ProjectsRoute
+  '/auth/quantid/callback': typeof AuthQuantidCallbackRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/create' | '/editor' | '/projects'
+  fullPaths:
+    '/' | '/create' | '/editor' | '/projects' | '/auth/quantid/callback'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/create' | '/editor' | '/projects'
-  id: '__root__' | '/' | '/create' | '/editor' | '/projects'
+  to: '/' | '/create' | '/editor' | '/projects' | '/auth/quantid/callback'
+  id:
+    | '__root__'
+    | '/'
+    | '/create'
+    | '/editor'
+    | '/projects'
+    | '/auth/quantid/callback'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -67,6 +83,7 @@ export interface RootRouteChildren {
   CreateRoute: typeof CreateRoute
   EditorRoute: typeof EditorRoute
   ProjectsRoute: typeof ProjectsRoute
+  AuthQuantidCallbackRoute: typeof AuthQuantidCallbackRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -99,6 +116,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth/quantid/callback': {
+      id: '/auth/quantid/callback'
+      path: '/auth/quantid/callback'
+      fullPath: '/auth/quantid/callback'
+      preLoaderRoute: typeof AuthQuantidCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -107,6 +131,7 @@ const rootRouteChildren: RootRouteChildren = {
   CreateRoute: CreateRoute,
   EditorRoute: EditorRoute,
   ProjectsRoute: ProjectsRoute,
+  AuthQuantidCallbackRoute: AuthQuantidCallbackRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
