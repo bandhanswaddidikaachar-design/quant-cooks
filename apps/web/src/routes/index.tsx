@@ -1552,6 +1552,16 @@ function LandingPage() {
                     QuantZing
                   </a>
                 </li>
+                <li>
+                  <a
+                    href="https://cooks.quantrinity.in"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-[#EFF3F4] transition-colors"
+                  >
+                    QuantCooks
+                  </a>
+                </li>
               </ul>
             </div>
           </div>

@@ -1,7 +1,7 @@
 {
   "short_name": "QuantCooks",
-  "name": "QuantCooks — Sovereign AI Video Editor",
-  "description": "Sovereign AI video editor powered by OpenCut v2 and QuantStudio.",
+  "name": "QuantCooks",
+  "description": "QuantCooks — sovereign AI video editor with 18 ArtCraft apps, WebCodecs acceleration, and QuantStudio.",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",

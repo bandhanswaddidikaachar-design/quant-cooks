@@ -1,7 +1,7 @@
 /**
  * QuantCooks Web Platform Adapter & Creative Suite Bridge
  *
- * Connects OpenCut timeline events directly to:
+ * Connects QuantCooks timeline events directly to:
  * 1. QuantStudio Local/Cloud API (`cooks.quantrinity.in` / port 4260)
  * 2. 10 ArtCraft Rust/WASM Engines (Photo, Light, Vector, Film, Motion, Sound, Design, Publish, CAD, Animate)
  * 3. Strict LGPL-Only Export Engine (AV1, VP9, OpenH264, Opus, FLAC)

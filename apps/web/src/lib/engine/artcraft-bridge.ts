@@ -2,7 +2,7 @@
  * QuantCooks — 10 ArtCraft Rust/WASM Engine Attachment Bridge
  *
  * Defines the contract, memory arenas, and worker channels by which all 18
- * verified Apache-2.0 Rust/WASM ArtCraft apps attach to the OpenCut timeline engine:
+ * verified Apache-2.0 Rust/WASM ArtCraft apps attach to the QuantCooks timeline engine:
  *
  *  1. Quant Photo (`photocraft`)       -> Raster overlays, HDR image processing, healing brushes
  *  2. Quant Light (`lightcraft`)       -> RAW color science, ACES/Rec.709 3D LUTs, grading wheels
