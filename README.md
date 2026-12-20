@@ -1,6 +1,6 @@
 # QuantCooks
 
-**QuantCooks** is the sovereign AI video editor of the QuantOS ecosystem: a multi-track NLE with WebCodecs hardware acceleration, 18 ArtCraft Rust/WASM applications, QuantStudio integration, and zero cloud lock-in.
+**QuantCooks** is the sovereign AI video editor of the QuantOS ecosystem: a multi-track NLE with WebCodecs hardware acceleration, 18 QuantCooks Rust/WASM applications, QuantStudio integration, and zero cloud lock-in.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat)](LICENSE)
 

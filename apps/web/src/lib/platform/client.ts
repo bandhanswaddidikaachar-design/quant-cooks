@@ -3,7 +3,7 @@
  *
  * Connects QuantCooks timeline events directly to:
  * 1. QuantStudio Local/Cloud API (`cooks.quantrinity.in` / port 4260)
- * 2. 10 ArtCraft Rust/WASM Engines (Photo, Light, Vector, Film, Motion, Sound, Design, Publish, CAD, Animate)
+ * 2. QuantCooks Rust/WASM Engines (Photo, Light, Vector, Film, Motion, Sound, Design, Layout, CAD, Animate, Texture, Material, Loop, Builder, PDF, Word, Sheets, Slides)
  * 3. Strict LGPL-Only Export Engine (AV1, VP9, OpenH264, Opus, FLAC)
  * 4. QuantPay UsageGate Credit Estimator
  */

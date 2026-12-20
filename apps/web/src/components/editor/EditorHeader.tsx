@@ -695,7 +695,7 @@ export function EditorHeader({
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span>
-                    QuantStudio local daemon:{' '}
+                    QuantCooks local daemon:{' '}
                     <span className={studioOnline === true ? 'text-[#00BA7C]' : 'text-[#71767B]'}>
                       {studioOnline === null
                         ? 'Standby (using browser WebM render)'

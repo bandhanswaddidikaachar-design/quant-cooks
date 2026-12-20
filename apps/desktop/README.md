@@ -1,4 +1,4 @@
-# OpenCut Desktop
+# QuantCooks Desktop
 
 Built with [GPUI](https://www.gpui.rs).
 

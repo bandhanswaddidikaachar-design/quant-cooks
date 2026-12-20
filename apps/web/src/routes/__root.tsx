@@ -17,22 +17,62 @@ export const Route = createRootRoute({
       },
       {
         name: 'theme-color',
-        content: '#000000',
+        content: '#070812',
       },
       {
         name: 'description',
         content:
-          'QuantCooks — Sovereign multi-track AI video editor powered by WebCodecs, FFmpeg LGPL, and QuantStudio.',
+          'QuantCooks — Sovereign multi-track AI video editor by Quantrinity, powered by WebCodecs, FFmpeg LGPL, and 18 local Rust/WASM creative apps.',
       },
       {
-        title: 'QuantCooks — Sovereign AI Video Editor | QuantOS',
+        name: 'application-name',
+        content: 'QuantCooks',
+      },
+      {
+        name: 'apple-mobile-web-app-title',
+        content: 'QuantCooks',
+      },
+      {
+        property: 'og:title',
+        content: 'QuantCooks — Sovereign AI Video Editor',
+      },
+      {
+        property: 'og:description',
+        content:
+          'Edit, grade, and render without cloud limits. 18 local creative apps, WebCodecs GPU preview, and zero lock-in.',
+      },
+      {
+        property: 'og:type',
+        content: 'website',
+      },
+      {
+        name: 'twitter:card',
+        content: 'summary_large_image',
+      },
+      {
+        title: 'QuantCooks — Sovereign AI Video Editor | Quantrinity',
       },
     ],
     links: [
       {
         rel: 'icon',
+        href: '/icon.svg',
+        type: 'image/svg+xml',
+      },
+      {
+        rel: 'icon',
         href: '/favicon.ico',
+        sizes: '16x16 32x32 48x48',
         type: 'image/x-icon',
+      },
+      {
+        rel: 'apple-touch-icon',
+        href: '/apple-touch-icon.png',
+        sizes: '180x180',
+      },
+      {
+        rel: 'manifest',
+        href: '/manifest.webmanifest',
       },
       {
         rel: 'preconnect',

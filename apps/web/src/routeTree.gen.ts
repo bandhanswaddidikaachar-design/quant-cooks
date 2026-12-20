@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as CreateRouteImport } from './routes/create'
 import { Route as EditorRouteImport } from './routes/editor'
 import { Route as ProjectsRouteImport } from './routes/projects'
+import { Route as ApiAiShotlistRouteImport } from './routes/api/ai/shotlist'
 import { Route as AuthQuantidCallbackRouteImport } from './routes/auth.quantid.callback'
 
 const IndexRoute = IndexRouteImport.update({
@@ -35,6 +36,11 @@ const ProjectsRoute = ProjectsRouteImport.update({
   path: '/projects',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAiShotlistRoute = ApiAiShotlistRouteImport.update({
+  id: '/api/ai/shotlist',
+  path: '/api/ai/shotlist',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthQuantidCallbackRoute = AuthQuantidCallbackRouteImport.update({
   id: '/auth/quantid/callback',
   path: '/auth/quantid/callback',
@@ -46,6 +52,7 @@ export interface FileRoutesByFullPath {
   '/create': typeof CreateRoute
   '/editor': typeof EditorRoute
   '/projects': typeof ProjectsRoute
+  '/api/ai/shotlist': typeof ApiAiShotlistRoute
   '/auth/quantid/callback': typeof AuthQuantidCallbackRoute
 }
 export interface FileRoutesByTo {
@@ -53,6 +60,7 @@ export interface FileRoutesByTo {
   '/create': typeof CreateRoute
   '/editor': typeof EditorRoute
   '/projects': typeof ProjectsRoute
+  '/api/ai/shotlist': typeof ApiAiShotlistRoute
   '/auth/quantid/callback': typeof AuthQuantidCallbackRoute
 }
 export interface FileRoutesById {
@@ -61,20 +69,33 @@ export interface FileRoutesById {
   '/create': typeof CreateRoute
   '/editor': typeof EditorRoute
   '/projects': typeof ProjectsRoute
+  '/api/ai/shotlist': typeof ApiAiShotlistRoute
   '/auth/quantid/callback': typeof AuthQuantidCallbackRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/create' | '/editor' | '/projects' | '/auth/quantid/callback'
+    | '/'
+    | '/create'
+    | '/editor'
+    | '/projects'
+    | '/api/ai/shotlist'
+    | '/auth/quantid/callback'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/create' | '/editor' | '/projects' | '/auth/quantid/callback'
+  to:
+    | '/'
+    | '/create'
+    | '/editor'
+    | '/projects'
+    | '/api/ai/shotlist'
+    | '/auth/quantid/callback'
   id:
     | '__root__'
     | '/'
     | '/create'
     | '/editor'
     | '/projects'
+    | '/api/ai/shotlist'
     | '/auth/quantid/callback'
   fileRoutesById: FileRoutesById
 }
@@ -83,6 +104,7 @@ export interface RootRouteChildren {
   CreateRoute: typeof CreateRoute
   EditorRoute: typeof EditorRoute
   ProjectsRoute: typeof ProjectsRoute
+  ApiAiShotlistRoute: typeof ApiAiShotlistRoute
   AuthQuantidCallbackRoute: typeof AuthQuantidCallbackRoute
 }
 
@@ -116,6 +138,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/ai/shotlist': {
+      id: '/api/ai/shotlist'
+      path: '/api/ai/shotlist'
+      fullPath: '/api/ai/shotlist'
+      preLoaderRoute: typeof ApiAiShotlistRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth/quantid/callback': {
       id: '/auth/quantid/callback'
       path: '/auth/quantid/callback'
@@ -131,6 +160,7 @@ const rootRouteChildren: RootRouteChildren = {
   CreateRoute: CreateRoute,
   EditorRoute: EditorRoute,
   ProjectsRoute: ProjectsRoute,
+  ApiAiShotlistRoute: ApiAiShotlistRoute,
   AuthQuantidCallbackRoute: AuthQuantidCallbackRoute,
 }
 export const routeTree = rootRouteImport

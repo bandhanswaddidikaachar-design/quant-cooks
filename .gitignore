@@ -8,3 +8,7 @@ docs/
 
 # moon runtime cache
 .moon/cache/
+
+# local backup files
+*.bak
+*.bak-*

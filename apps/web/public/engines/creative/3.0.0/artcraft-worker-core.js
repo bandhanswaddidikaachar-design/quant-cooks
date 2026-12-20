@@ -1,7 +1,7 @@
 /**
- * QuantCooks — Shared ArtCraft Browser Worker Runtime Core
+ * QuantCooks — Shared QuantCooks Browser Worker Runtime Core
  *
- * Implements the ArtcraftWorkerMessage -> ArtcraftWorkerResponse contract
+ * Implements the worker message -> worker response contract
  * honestly for browser module workers while native Rust/WASM crates are not
  * bundled in public static assets (wasmLoaded: false).
  */

@@ -1,12 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import {
   ArrowLeft,
   ArrowRight,
-  ExternalLink,
   Film,
   FolderKanban,
-  KeyRound,
   Loader2,
   Music,
   Sparkles,
@@ -75,7 +73,172 @@ const STYLE_PRESETS: readonly StylePreset[] = [
   },
 ]
 
-const SESSION_KEY_STORAGE = 'quantcooks.quanty_v1_key'
+type ShotlistBlock =
+  | { kind: 'heading'; level: number; text: string }
+  | { kind: 'list'; ordered: boolean; items: string[] }
+  | { kind: 'paragraph'; text: string }
+
+function renderInlineMarkdown(text: string, keyPrefix: string): ReactNode[] {
+  const nodes: ReactNode[] = []
+  const pattern = /(\*\*[^*]+\*\*|__[^_]+__|`[^`]+`)/g
+  let lastIndex = 0
+  let idx = 0
+  let match: RegExpExecArray | null
+  while ((match = pattern.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      nodes.push(text.slice(lastIndex, match.index))
+    }
+    const token = match[0]
+    if (token.startsWith('`')) {
+      nodes.push(
+        <code
+          key={`${keyPrefix}-c${idx}`}
+          className="rounded bg-[#16181C] px-1 py-0.5 font-mono text-[11px] text-[#FF6B35]"
+        >
+          {token.slice(1, -1)}
+        </code>,
+      )
+    } else {
+      nodes.push(
+        <strong key={`${keyPrefix}-b${idx}`} className="font-semibold text-[#EFF3F4]">
+          {token.slice(2, -2)}
+        </strong>,
+      )
+    }
+    lastIndex = pattern.lastIndex
+    idx += 1
+  }
+  if (lastIndex < text.length) {
+    nodes.push(text.slice(lastIndex))
+  }
+  return nodes
+}
+
+function parseShotlistMarkdown(source: string): ShotlistBlock[] {
+  const lines = source.replace(/\r\n?/g, '\n').split('\n')
+  const blocks: ShotlistBlock[] = []
+  let currentList: { kind: 'list'; ordered: boolean; items: string[] } | null = null
+  let paragraph: string[] = []
+
+  const flushParagraph = () => {
+    if (paragraph.length) {
+      blocks.push({ kind: 'paragraph', text: paragraph.join(' ') })
+      paragraph = []
+    }
+  }
+  const flushList = () => {
+    if (currentList) {
+      blocks.push(currentList)
+      currentList = null
+    }
+  }
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim()
+    if (!line) {
+      flushParagraph()
+      flushList()
+      continue
+    }
+
+    const heading = /^(#{1,6})\s+(.*)$/.exec(line)
+    if (heading) {
+      flushParagraph()
+      flushList()
+      blocks.push({ kind: 'heading', level: heading[1]!.length, text: heading[2]!.trim() })
+      continue
+    }
+
+    const entireLineBold = /^\*\*(.+)\*\*:?$/.exec(line)
+    if (entireLineBold) {
+      flushParagraph()
+      flushList()
+      blocks.push({ kind: 'heading', level: 3, text: entireLineBold[1]!.trim() })
+      continue
+    }
+
+    const bullet = /^[-*•]\s+(.*)$/.exec(line)
+    if (bullet) {
+      flushParagraph()
+      if (!currentList || currentList.ordered) flushList()
+      if (!currentList) currentList = { kind: 'list', ordered: false, items: [] }
+      currentList.items.push(bullet[1]!.trim())
+      continue
+    }
+
+    const numbered = /^\d+[.)]\s+(.*)$/.exec(line)
+    if (numbered) {
+      flushParagraph()
+      if (!currentList || !currentList.ordered) flushList()
+      if (!currentList) currentList = { kind: 'list', ordered: true, items: [] }
+      currentList.items.push(numbered[1]!.trim())
+      continue
+    }
+
+    flushList()
+    paragraph.push(line)
+  }
+
+  flushParagraph()
+  flushList()
+  return blocks
+}
+
+function ShotlistMarkdown({ source }: { source: string }) {
+  const blocks = parseShotlistMarkdown(source)
+  return (
+    <div className="space-y-3">
+      {blocks.map((block, blockIdx) => {
+        if (block.kind === 'heading') {
+          const sizeClass =
+            block.level <= 2
+              ? 'text-sm sm:text-base font-bold text-[#EFF3F4]'
+              : 'text-xs sm:text-[13px] font-semibold text-[#00BA7C]'
+          return (
+            <h3
+              key={`h-${blockIdx}`}
+              className={`${sizeClass} font-heading tracking-tight ${blockIdx === 0 ? '' : 'pt-2 border-t border-[#2F3336]/50'}`}
+            >
+              {renderInlineMarkdown(block.text, `h-${blockIdx}`)}
+            </h3>
+          )
+        }
+        if (block.kind === 'list') {
+          const ListTag = block.ordered ? 'ol' : 'ul'
+          return (
+            <ListTag key={`l-${blockIdx}`} className="space-y-1.5">
+              {block.items.map((item, itemIdx) => (
+                <li
+                  key={`li-${blockIdx}-${itemIdx}`}
+                  className="flex items-start gap-2 text-xs leading-relaxed text-[#D6DBDF]"
+                >
+                  {block.ordered ? (
+                    <span className="mt-0.5 shrink-0 font-mono text-[10px] text-[#00BA7C]">
+                      {itemIdx + 1}.
+                    </span>
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#FF6B35]"
+                    />
+                  )}
+                  <span className="min-w-0 flex-1">
+                    {renderInlineMarkdown(item, `li-${blockIdx}-${itemIdx}`)}
+                  </span>
+                </li>
+              ))}
+            </ListTag>
+          )
+        }
+        return (
+          <p key={`p-${blockIdx}`} className="text-xs leading-relaxed text-[#D6DBDF]">
+            {renderInlineMarkdown(block.text, `p-${blockIdx}`)}
+          </p>
+        )
+      })}
+    </div>
+  )
+}
 
 function AiCreateStudio() {
   const navigate = useNavigate()
@@ -84,29 +247,9 @@ function AiCreateStudio() {
   const [prompt, setPrompt] = useState(STYLE_PRESETS[0]!.promptHint)
   const [aspect, setAspect] = useState<AspectPreset>('16:9')
   const [durationSec, setDurationSec] = useState<5 | 10 | 15>(10)
-  const [apiKey, setApiKey] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [resultText, setResultText] = useState<string | null>(null)
-
-  useEffect(() => {
-    try {
-      const saved = window.sessionStorage.getItem(SESSION_KEY_STORAGE)
-      if (saved) setApiKey(saved)
-    } catch {
-      // Ignore storage access restrictions.
-    }
-  }, [])
-
-  const onSaveKey = (val: string) => {
-    setApiKey(val)
-    try {
-      if (val.trim()) window.sessionStorage.setItem(SESSION_KEY_STORAGE, val.trim())
-      else window.sessionStorage.removeItem(SESSION_KEY_STORAGE)
-    } catch {
-      // Ignore storage restrictions.
-    }
-  }
 
   const pickPreset = (preset: StylePreset) => {
     setSelectedPreset(preset.id)
@@ -115,11 +258,6 @@ function AiCreateStudio() {
   }
 
   const runQuantySynthesis = async () => {
-    const trimmedKey = apiKey.trim()
-    if (!trimmedKey) {
-      setError('Enter your Quanty /v1 API key (from ai.quantrinity.in) to run live synthesis, or launch a timeline project below.')
-      return
-    }
     if (!prompt.trim()) {
       setError('Describe the scene, shot, or audio direction first.')
       return
@@ -128,42 +266,30 @@ function AiCreateStudio() {
     setError(null)
     try {
       const presetName = STYLE_PRESETS.find((p) => p.id === selectedPreset)?.label ?? 'Studio Cut'
-      const res = await fetch('https://ai.quantrinity.in/v1/chat/completions', {
+      const res = await fetch('/api/ai/shotlist', {
         method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          authorization: `Bearer ${trimmedKey}`,
-        },
+        headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
-          model: 'quanty-pro',
-          max_tokens: 450,
-          messages: [
-            {
-              role: 'system',
-              content:
-                'You are QuantCooks Studio Director. Return a concise beat-by-beat production shotlist, color LUT direction, and 1-sentence opening kinetic caption tailored to the requested mode, aspect ratio, and duration.',
-            },
-            {
-              role: 'user',
-              content: `Mode: ${mode} | Preset: ${presetName} | Aspect: ${aspect} | Duration: ${durationSec}s\nDirection: ${prompt.trim()}`,
-            },
-          ],
+          mode,
+          presetName,
+          aspect,
+          durationSec,
+          prompt: prompt.trim(),
+          tier: mode === 'audio' ? 'quant-crust' : 'quant-mantle',
         }),
       })
       if (!res.ok) {
-        const text = await res.text().catch(() => '')
-        throw new Error(`Quanty /v1 returned HTTP ${res.status}${text ? `: ${text.slice(0, 140)}` : ''}`)
+        const payload = (await res.json().catch(() => null)) as { error?: string } | null
+        throw new Error(payload?.error || `Synthesis proxy returned HTTP ${res.status}`)
       }
-      const data = (await res.json()) as {
-        choices?: Array<{ message?: { content?: string } }>
-      }
-      const content = data.choices?.[0]?.message?.content?.trim()
+      const data = (await res.json()) as { content?: string }
+      const content = data.content?.trim()
       if (!content) {
-        throw new Error('Quanty /v1 returned an empty completion.')
+        throw new Error('Synthesis proxy returned an empty completion.')
       }
       setResultText(content)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to reach https://ai.quantrinity.in/v1')
+      setError(err instanceof Error ? err.message : 'Unable to reach the synthesis service')
     } finally {
       setBusy(false)
     }
@@ -194,7 +320,7 @@ function AiCreateStudio() {
             <Link
               to="/"
               aria-label="Back to QuantCooks Home"
-              className="flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-[#2F3336] bg-[#16181C] text-[#EFF3F4] hover:border-[#FF6B35]/60 sm:h-9 sm:min-h-0 sm:w-9 sm:min-w-0"
+              className="flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-[#2F3336] bg-[#16181C] text-[#EFF3F4] hover:border-[#FF6B35]/60"
             >
               <ArrowLeft className="h-4 w-4" />
             </Link>
@@ -207,7 +333,7 @@ function AiCreateStudio() {
                 </h1>
               </div>
               <p className="hidden sm:block text-[11px] font-mono text-[#71767B]">
-                Routed exclusively via https://ai.quantrinity.in/v1 · Zero client secrets
+                Routed via Bifrost gateway (quant-crust / quant-mantle / quant-core) · Zero client secrets
               </p>
             </div>
           </div>
@@ -216,14 +342,14 @@ function AiCreateStudio() {
             <QuantIdAuthControl />
             <Link
               to="/projects"
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#2F3336] bg-[#16181C] px-3.5 text-xs font-medium text-[#EFF3F4] hover:border-[#3E4247] sm:min-h-9"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#2F3336] bg-[#16181C] px-3.5 text-xs font-medium text-[#EFF3F4] hover:border-[#3E4247]"
             >
               <FolderKanban className="h-3.5 w-3.5 text-[#1D9BF0]" />
               <span>Projects</span>
             </Link>
             <Link
               to="/editor"
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#FF6B35] px-4 text-xs font-semibold text-white hover:bg-[#ff7b4b] sm:min-h-9"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#FF6B35] px-4 text-xs font-semibold text-white hover:bg-[#ff7b4b]"
             >
               <span>Editor</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -250,7 +376,7 @@ function AiCreateStudio() {
                       key={id}
                       type="button"
                       onClick={() => setMode(id)}
-                      className={`inline-flex min-h-11 sm:min-h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors ${
+                      className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors ${
                         mode === id
                           ? 'bg-[#FF6B35] text-white'
                           : 'text-[#71767B] hover:text-[#EFF3F4]'
@@ -316,7 +442,7 @@ function AiCreateStudio() {
                         key={ratio}
                         type="button"
                         onClick={() => setAspect(ratio)}
-                        className={`min-h-11 sm:min-h-8 rounded-lg border px-3 font-mono text-xs font-semibold ${
+                        className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border px-3 font-mono text-xs font-semibold ${
                           aspect === ratio
                             ? 'border-[#1D9BF0] bg-[#1D9BF0]/15 text-[#EFF3F4]'
                             : 'border-[#2F3336] bg-[#0B0D0E] text-[#71767B] hover:text-[#EFF3F4]'
@@ -336,7 +462,7 @@ function AiCreateStudio() {
                         key={sec}
                         type="button"
                         onClick={() => setDurationSec(sec)}
-                        className={`min-h-11 sm:min-h-8 rounded-lg border px-3 font-mono text-xs font-semibold ${
+                        className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border px-3 font-mono text-xs font-semibold ${
                           durationSec === sec
                             ? 'border-[#00BA7C] bg-[#00BA7C]/15 text-[#EFF3F4]'
                             : 'border-[#2F3336] bg-[#0B0D0E] text-[#71767B] hover:text-[#EFF3F4]'
@@ -355,33 +481,9 @@ function AiCreateStudio() {
             <div className="rounded-2xl border border-[#2F3336] bg-[#16181C] p-5 space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-mono text-xs uppercase tracking-wider text-[#00BA7C]">
-                  3. Quanty /v1 Direct Synthesis
+                  3. Quanty Synthesis (Bifrost)
                 </span>
-                <a
-                  href="https://ai.quantrinity.in"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[#1D9BF0] hover:underline"
-                >
-                  <span>Get Key</span>
-                  <ExternalLink className="h-3 w-3" />
-                </a>
               </div>
-
-              <label className="block space-y-1.5">
-                <span className="flex items-center gap-1.5 text-xs text-[#71767B]">
-                  <KeyRound className="h-3.5 w-3.5" />
-                  <span>Quanty API Key (sessionStorage only)</span>
-                </span>
-                <input
-                  type="password"
-                  value={apiKey}
-                  onChange={(e) => onSaveKey(e.target.value)}
-                  placeholder="qk_live_..."
-                  autoComplete="off"
-                  className="w-full min-h-11 rounded-xl border border-[#2F3336] bg-[#0B0D0E] px-3 text-xs font-mono text-[#EFF3F4] outline-none focus:border-[#FF6B35]"
-                />
-              </label>
 
               {error && (
                 <div
@@ -400,7 +502,7 @@ function AiCreateStudio() {
                   className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#2F3336] bg-[#202327] px-4 text-xs font-semibold text-[#EFF3F4] hover:border-[#1D9BF0] disabled:opacity-50"
                 >
                   {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4 text-[#FF6B35]" />}
-                  <span>{busy ? 'Contacting https://ai.quantrinity.in/v1...' : 'Generate Shot Plan via Quanty /v1'}</span>
+                  <span>{busy ? 'Contacting Bifrost gateway...' : 'Generate Shot Plan via Quanty'}</span>
                 </button>
 
                 <button
@@ -416,24 +518,13 @@ function AiCreateStudio() {
               {resultText ? (
                 <div className="rounded-xl border border-[#00BA7C]/40 bg-[#0B0D0E] p-4">
                   <div className="mb-2 font-mono text-[10px] uppercase tracking-wider text-[#00BA7C]">
-                    Live Quanty /v1 Production Sheet
+                    Live Quanty Production Sheet
                   </div>
-                  <pre className="whitespace-pre-wrap font-sans text-xs leading-relaxed text-[#EFF3F4]">
-                    {resultText}
-                  </pre>
+                  <ShotlistMarkdown source={resultText} />
                 </div>
               ) : (
                 <div className="rounded-xl border border-[#2F3336] bg-[#0B0D0E] p-4 text-xs text-[#71767B] leading-relaxed">
-                  Paste a <code className="text-[#EFF3F4]">qk_live_...</code> key from{' '}
-                  <a
-                    href="https://ai.quantrinity.in"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#1D9BF0] underline"
-                  >
-                    ai.quantrinity.in
-                  </a>{' '}
-                  to synthesize live shotlists via Quanty Pro, or click{' '}
+                  Generate a live shotlist through the server-side Bifrost proxy (masked tiers quant-crust, quant-mantle, quant-core; legacy aliases are mapped server-side), or click{' '}
                   <strong className="text-[#EFF3F4]">Create Project &amp; Open in Timeline Editor</strong> right now to pre-populate tracks, captions, and WebM canvas rendering.
                 </div>
               )}
