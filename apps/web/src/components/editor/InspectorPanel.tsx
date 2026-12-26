@@ -101,6 +101,7 @@ export function InspectorPanel({
   onRemoveEffect,
   onAddKeyframe,
 }: InspectorPanelProps) {
+  if (!selectedClip) {
     return (
       <section className="flex h-full min-h-0 min-w-0 flex-col bg-[#16181C]">
         <div className="shrink-0 border-b border-[#2F3336] px-3 py-1.5">
