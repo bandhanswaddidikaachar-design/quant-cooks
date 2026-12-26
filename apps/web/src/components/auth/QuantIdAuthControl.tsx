@@ -94,7 +94,7 @@ export function QuantIdAuthControl({
           aria-label="Sign out"
           title="Sign out"
           className={`flex shrink-0 items-center justify-center rounded-full text-[#9BA1A6] transition-colors hover:bg-[#202327] hover:text-[#F91880] ${
-            compact ? 'h-5 w-5' : 'min-h-11 min-w-11'
+            compact ? 'h-11 w-11 md:h-5 md:w-5' : 'min-h-11 min-w-11'
           }`}
         >
           <LogOut className={compact ? 'h-3 w-3' : 'h-4 w-4'} />
@@ -121,7 +121,7 @@ export function QuantIdAuthControl({
         }
         className={`inline-flex items-center justify-center gap-2 rounded-full border bg-[#16181C] font-medium transition-colors disabled:opacity-60 ${
           compact
-            ? 'h-7 shrink-0 px-2.5 text-xs'
+            ? 'min-h-11 shrink-0 px-2.5 text-xs md:h-7 md:min-h-0'
             : 'min-h-11 shrink-0 px-3 sm:px-3.5 py-2 text-xs'
         } ${
           error

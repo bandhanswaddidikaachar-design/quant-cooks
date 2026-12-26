@@ -14,7 +14,6 @@ import { artcraftBridge } from '../lib/engine/artcraft-bridge'
 import { quantStudioClient } from '../lib/platform/client'
 import {
   DEFAULT_PROJECT_FPS,
-  createBaseClips,
   createBaseTracks,
   generateProjectId,
   loadProject,
@@ -40,7 +39,7 @@ export const Route = createFileRoute('/editor')({
 })
 
 const FPS = DEFAULT_PROJECT_FPS
-const DEFAULT_TOTAL_FRAMES = FPS * 60
+const DEFAULT_TOTAL_FRAMES = FPS * 30
 
 interface EditorProject {
   tracks: EditorTrack[]
@@ -70,7 +69,7 @@ function Editor() {
   const [projectTitle, setProjectTitle] = useState('Untitled QuantCooks Project')
   const [project, setProject] = useState<EditorProject>(() => ({
     tracks: createBaseTracks(),
-    clips: createBaseClips(template),
+    clips: [],
   }))
   const [assets, setAssets] = useState<MediaAsset[]>([])
   const [selectedClipId, setSelectedClipId] = useState<string | null>(null)
@@ -532,7 +531,7 @@ function Editor() {
       <div className="flex min-h-0 min-w-0 flex-1 flex-col md:hidden">
         {mobilePane === 'stage' && (
           <>
-            <div className="min-h-0 flex-[3] overflow-hidden border-b border-[#2F3336]">
+            <div className="min-h-0 flex-[4] overflow-hidden border-b border-[#2F3336]">
               <VideoPreviewPlayer
                 assets={assets}
                 clips={project.clips}
@@ -548,7 +547,7 @@ function Editor() {
                 onToggleProxy={() => setProxyMode((value) => !value)}
               />
             </div>
-            <div className="min-h-0 flex-[2] overflow-hidden">
+            <div className="min-h-0 flex-[5] overflow-hidden">
               <MultiTrackTimeline
                 tracks={project.tracks}
                 clips={project.clips}

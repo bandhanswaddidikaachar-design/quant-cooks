@@ -6,6 +6,7 @@ import {
   Download,
   Film,
   FolderKanban,
+  Menu,
   Redo2,
   Sparkles,
   Undo2,
@@ -452,6 +453,27 @@ export function EditorHeader({
     anchor.remove()
   }, [aspect, cleanupDownloadUrl, clips, fps, preset.aspect, projectTitle])
 
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const onPointerDown = (event: PointerEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setMenuOpen(false)
+      }
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [menuOpen])
+
   const mediaRecorderSupported =
     typeof window !== 'undefined' &&
     typeof MediaRecorder !== 'undefined' &&
@@ -459,16 +481,16 @@ export function EditorHeader({
     typeof HTMLCanvasElement.prototype.captureStream === 'function'
 
   return (
-    <header className="flex min-h-12 shrink-0 flex-wrap items-center gap-2 border-b border-[#2F3336] bg-[#000000] px-3 py-1.5 md:h-12 md:flex-nowrap md:gap-3 md:py-0">
+    <header className="relative flex h-14 shrink-0 items-center gap-1 border-b border-[#2F3336] bg-[#000000] px-2 sm:gap-2 md:h-12 md:gap-3 md:px-3">
       <Link
         to="/"
         aria-label="Back to landing page"
-        className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md text-[#71767B] transition-colors hover:bg-[#16181C] hover:text-[#EFF3F4] md:h-7 md:min-h-0 md:w-7 md:min-w-0"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-[#71767B] transition-colors hover:bg-[#16181C] hover:text-[#EFF3F4] md:h-7 md:w-7"
       >
         <ArrowLeft className="h-4 w-4" />
       </Link>
 
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="hidden shrink-0 items-center gap-2 sm:flex">
         <svg viewBox="0 0 28 28" className="h-6 w-6 shrink-0" aria-hidden="true">
           <defs>
             <linearGradient id="hdrFlame" x1="6" y1="2" x2="22" y2="26" gradientUnits="userSpaceOnUse">
@@ -494,7 +516,7 @@ export function EditorHeader({
         onChange={(event) => onProjectTitleChange(event.target.value)}
         aria-label="Project title"
         spellCheck={false}
-        className="w-36 min-w-0 flex-1 rounded-md bg-transparent px-2 py-1 text-[13px] font-medium text-[#EFF3F4] outline-none focus:bg-[#16181C] focus:ring-1 focus:ring-[#FF6B35]/40 sm:w-48 sm:flex-none"
+        className="h-11 min-w-0 flex-1 rounded-md bg-transparent px-2 text-[13px] font-medium text-[#EFF3F4] outline-none focus:bg-[#16181C] focus:ring-1 focus:ring-[#FF6B35]/40 md:h-8 md:w-48 md:flex-none"
       />
 
       <span className="hidden shrink-0 rounded-full border border-[#2F3336] bg-[#16181C] px-2 py-0.5 font-mono text-[10px] tracking-wide text-[#71767B] lg:inline-flex">
@@ -510,68 +532,90 @@ export function EditorHeader({
         {savedAt && <span className="text-[#53585E]">· {formatSavedTime(savedAt)}</span>}
       </span>
 
-      <nav aria-label="Studio destinations" className="hidden items-center gap-1.5 md:flex">
-        <Link
-          to="/projects"
-          className="inline-flex h-7 items-center gap-1 rounded-md border border-[#2F3336] bg-[#16181C] px-2.5 text-[11px] font-medium text-[#EFF3F4] transition-colors hover:border-[#3E4247] hover:bg-[#202327]"
-        >
-          <FolderKanban className="h-3 w-3 text-[#1D9BF0]" />
-          <span>Projects</span>
-        </Link>
-        <Link
-          to="/create"
-          className="inline-flex h-7 items-center gap-1 rounded-md border border-[#2F3336] bg-[#16181C] px-2.5 text-[11px] font-medium text-[#EFF3F4] transition-colors hover:border-[#FF6B35]/60 hover:bg-[#202327]"
-        >
-          <Sparkles className="h-3 w-3 text-[#FF6B35]" />
-          <span>AI Studio</span>
-        </Link>
-      </nav>
-
-      <div className="ml-auto flex items-center gap-1.5">
-        <QuantIdAuthControl compact />
-        <Link
-          to="/projects"
-          aria-label="Projects hub"
-          className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-[#2F3336] bg-[#16181C] text-[#EFF3F4] md:hidden"
-        >
-          <FolderKanban className="h-4 w-4 text-[#1D9BF0]" />
-        </Link>
-        <Link
-          to="/create"
-          aria-label="AI Studio"
-          className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-[#2F3336] bg-[#16181C] text-[#EFF3F4] md:hidden"
-        >
-          <Sparkles className="h-4 w-4 text-[#FF6B35]" />
-        </Link>
-
+      <div ref={menuRef} className="relative ml-auto flex shrink-0 items-center gap-1 md:gap-1.5">
         <button
           type="button"
-          onClick={onUndo}
-          disabled={!canUndo}
-          aria-label="Undo"
-          title="Undo (Ctrl+Z)"
-          className="flex min-h-11 min-w-11 items-center justify-center rounded-md text-[#71767B] transition-colors hover:bg-[#16181C] hover:text-[#EFF3F4] disabled:opacity-35 md:h-7 md:min-h-0 md:w-7 md:min-w-0"
+          onClick={() => setMenuOpen((value) => !value)}
+          aria-label={menuOpen ? 'Close editor menu' : 'Open editor menu'}
+          aria-expanded={menuOpen}
+          aria-controls="editor-actions-menu"
+          className="flex h-11 w-11 items-center justify-center rounded-md border border-[#2F3336] bg-[#16181C] text-[#EFF3F4] md:hidden"
         >
-          <Undo2 className="h-4 w-4" />
+          {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
         </button>
-        <button
-          type="button"
-          onClick={onRedo}
-          disabled={!canRedo}
-          aria-label="Redo"
-          title="Redo (Ctrl+Y)"
-          className="flex min-h-11 min-w-11 items-center justify-center rounded-md text-[#71767B] transition-colors hover:bg-[#16181C] hover:text-[#EFF3F4] disabled:opacity-35 md:h-7 md:min-h-0 md:w-7 md:min-w-0"
+
+        <div
+          id="editor-actions-menu"
+          className={`${
+            menuOpen ? 'flex' : 'hidden'
+          } absolute top-[calc(100%+6px)] right-0 z-50 w-60 flex-col gap-1 rounded-xl border border-[#2F3336] bg-[#16181C] p-2 shadow-2xl md:static md:flex md:w-auto md:flex-row md:items-center md:gap-1.5 md:border-0 md:bg-transparent md:p-0 md:shadow-none`}
         >
-          <Redo2 className="h-4 w-4" />
-        </button>
+          <nav aria-label="Studio destinations" className="flex flex-col gap-1 md:flex-row md:items-center md:gap-1.5">
+            <Link
+              to="/projects"
+              onClick={() => setMenuOpen(false)}
+              className="flex min-h-11 items-center gap-2 rounded-md border border-[#2F3336] bg-[#202327]/60 px-3 text-xs font-medium text-[#EFF3F4] transition-colors hover:border-[#3E4247] hover:bg-[#202327] md:h-7 md:min-h-0 md:gap-1 md:px-2.5 md:text-[11px]"
+            >
+              <FolderKanban className="h-4 w-4 text-[#1D9BF0] md:h-3 md:w-3" />
+              <span>Projects</span>
+            </Link>
+            <Link
+              to="/create"
+              onClick={() => setMenuOpen(false)}
+              className="flex min-h-11 items-center gap-2 rounded-md border border-[#2F3336] bg-[#202327]/60 px-3 text-xs font-medium text-[#EFF3F4] transition-colors hover:border-[#FF6B35]/60 hover:bg-[#202327] md:h-7 md:min-h-0 md:gap-1 md:px-2.5 md:text-[11px]"
+            >
+              <Sparkles className="h-4 w-4 text-[#FF6B35] md:h-3 md:w-3" />
+              <span>AI Studio</span>
+            </Link>
+          </nav>
+
+          <div className="my-0.5 h-px bg-[#2F3336] md:hidden" />
+
+          <div className="flex flex-col gap-1 md:flex-row md:items-center md:gap-1.5">
+            <div className="flex min-h-11 items-center md:min-h-0">
+              <QuantIdAuthControl compact />
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                onUndo()
+                setMenuOpen(false)
+              }}
+              disabled={!canUndo}
+              aria-label="Undo"
+              title="Undo (Ctrl+Z)"
+              className="flex min-h-11 items-center justify-start gap-2 rounded-md px-3 text-xs text-[#EFF3F4] transition-colors hover:bg-[#202327] disabled:opacity-35 md:h-7 md:min-h-0 md:w-7 md:justify-center md:px-0 md:text-[#71767B] md:hover:bg-[#16181C] md:hover:text-[#EFF3F4]"
+            >
+              <Undo2 className="h-4 w-4" />
+              <span className="md:hidden">Undo</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onRedo()
+                setMenuOpen(false)
+              }}
+              disabled={!canRedo}
+              aria-label="Redo"
+              title="Redo (Ctrl+Y)"
+              className="flex min-h-11 items-center justify-start gap-2 rounded-md px-3 text-xs text-[#EFF3F4] transition-colors hover:bg-[#202327] disabled:opacity-35 md:h-7 md:min-h-0 md:w-7 md:justify-center md:px-0 md:text-[#71767B] md:hover:bg-[#16181C] md:hover:text-[#EFF3F4]"
+            >
+              <Redo2 className="h-4 w-4" />
+              <span className="md:hidden">Redo</span>
+            </button>
+          </div>
+        </div>
 
         <button
           type="button"
           onClick={openExport}
-          className="flex min-h-11 items-center gap-1.5 rounded-md bg-[#FF6B35] px-3 text-[11px] font-semibold text-white transition-colors hover:bg-[#FF8254] md:h-7 md:min-h-0"
+          aria-label="Export Video"
+          title="Export Video"
+          className="flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-md bg-[#FF6B35] px-0 text-[11px] font-semibold text-white transition-colors hover:bg-[#FF8254] md:h-7 md:min-w-0 md:px-3"
         >
           <Upload className="h-3.5 w-3.5" />
-          <span>Export Video</span>
+          <span className="hidden md:inline">Export Video</span>
         </button>
       </div>
 

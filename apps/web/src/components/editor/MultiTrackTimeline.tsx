@@ -28,6 +28,10 @@ export interface MultiTrackTimelineProps {
 }
 
 const BASE_PIXELS_PER_FRAME = 2.2
+const TRACK_LABEL_WIDTH = 128
+
+const TOOL_BUTTON =
+  'flex h-11 shrink-0 items-center gap-1.5 rounded border px-3 text-xs font-medium transition-colors md:h-6 md:gap-1 md:px-2 md:text-[9px]'
 
 export function MultiTrackTimeline({
   tracks,
@@ -68,11 +72,12 @@ export function MultiTrackTimeline({
   )
 
   const tickStep = Math.max(1, Math.round(30 / Math.max(0.5, zoom) / 1.5))
+  const isEmpty = clips.length === 0
 
   return (
     <section className="flex h-full min-h-0 min-w-0 flex-col bg-[#0A0B0D]">
-      <div className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-[#2F3336] bg-[#16181C] px-2 py-1.5">
-        <span className="mr-1 font-mono text-[10px] tracking-[0.12em] text-[#53585E] uppercase">
+      <div className="flex shrink-0 flex-nowrap items-center gap-1.5 overflow-x-auto border-b border-[#2F3336] bg-[#16181C] px-2 py-1.5 md:flex-wrap md:overflow-visible">
+        <span className="mr-1 hidden shrink-0 font-mono text-[10px] tracking-[0.12em] text-[#53585E] uppercase sm:inline">
           Timeline
         </span>
 
@@ -80,9 +85,9 @@ export function MultiTrackTimeline({
           type="button"
           onClick={onSplitAtPlayhead}
           title="Split at playhead (S)"
-          className="flex h-6 items-center gap-1 rounded border border-[#2F3336] px-2 text-[9px] font-medium text-[#EFF3F4] hover:bg-[#202327]"
+          className={`${TOOL_BUTTON} border-[#2F3336] text-[#EFF3F4] hover:bg-[#202327]`}
         >
-          <Scissors className="h-2.5 w-2.5" />
+          <Scissors className="h-3.5 w-3.5 md:h-2.5 md:w-2.5" />
           Split
         </button>
         <button
@@ -90,9 +95,9 @@ export function MultiTrackTimeline({
           onClick={onDeleteSelected}
           disabled={!selectedClipId}
           title="Delete selected clip"
-          className="flex h-6 items-center gap-1 rounded border border-[#2F3336] px-2 text-[9px] font-medium text-[#EFF3F4] hover:bg-[#202327] disabled:opacity-40"
+          className={`${TOOL_BUTTON} border-[#2F3336] text-[#EFF3F4] hover:bg-[#202327] disabled:opacity-40`}
         >
-          <Trash2 className="h-2.5 w-2.5" />
+          <Trash2 className="h-3.5 w-3.5 md:h-2.5 md:w-2.5" />
           Delete
         </button>
 
@@ -100,7 +105,7 @@ export function MultiTrackTimeline({
           type="button"
           onClick={onToggleRipple}
           title="Ripple delete"
-          className={`flex h-6 items-center gap-1 rounded border px-2 text-[9px] font-medium transition-colors ${
+          className={`${TOOL_BUTTON} ${
             rippleEnabled
               ? 'border-[#FF6B35]/50 bg-[#FF6B35]/15 text-[#FF6B35]'
               : 'border-[#2F3336] text-[#71767B] hover:text-[#EFF3F4]'
@@ -113,62 +118,71 @@ export function MultiTrackTimeline({
           type="button"
           onClick={onToggleSnap}
           title="Magnetic snap"
-          className={`flex h-6 items-center gap-1 rounded border px-2 text-[9px] font-medium transition-colors ${
+          className={`${TOOL_BUTTON} ${
             snapEnabled
               ? 'border-[#1D9BF0]/50 bg-[#1D9BF0]/15 text-[#1D9BF0]'
               : 'border-[#2F3336] text-[#71767B] hover:text-[#EFF3F4]'
           }`}
         >
-          <Magnet className="h-2.5 w-2.5" />
+          <Magnet className="h-3.5 w-3.5 md:h-2.5 md:w-2.5" />
           Snap
         </button>
 
         <button
           type="button"
           onClick={onAddCaptionClip}
-          className="flex h-6 items-center gap-1 rounded border border-[#2F3336] px-2 text-[9px] font-medium text-[#EFF3F4] hover:bg-[#202327]"
+          className={`${TOOL_BUTTON} border-[#2F3336] text-[#EFF3F4] hover:bg-[#202327]`}
         >
           Add Caption
         </button>
 
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex shrink-0 items-center gap-1">
           <button
             type="button"
             onClick={() => onSetZoom(Math.max(0.5, zoom - 0.25))}
             aria-label="Zoom out timeline"
-            className="flex h-6 w-6 items-center justify-center rounded text-[#71767B] hover:bg-[#202327] hover:text-[#EFF3F4]"
+            className="flex h-11 w-11 items-center justify-center rounded text-[#71767B] hover:bg-[#202327] hover:text-[#EFF3F4] md:h-6 md:w-6"
           >
-            <ZoomOut className="h-3 w-3" />
+            <ZoomOut className="h-4 w-4 md:h-3 md:w-3" />
           </button>
-          <input
-            type="range"
-            min={0.5}
-            max={5}
-            step={0.25}
-            value={zoom}
-            onChange={(event) => onSetZoom(Number(event.target.value))}
-            aria-label="Timeline zoom"
-            className="h-1 w-24 accent-[#FF6B35]"
-          />
+          <span className="flex h-11 items-center md:h-auto">
+            <input
+              type="range"
+              min={0.5}
+              max={5}
+              step={0.25}
+              value={zoom}
+              onChange={(event) => onSetZoom(Number(event.target.value))}
+              aria-label="Timeline zoom"
+              className="h-1 w-20 accent-[#FF6B35] md:w-24"
+            />
+          </span>
           <button
             type="button"
             onClick={() => onSetZoom(Math.min(5, zoom + 0.25))}
             aria-label="Zoom in timeline"
-            className="flex h-6 w-6 items-center justify-center rounded text-[#71767B] hover:bg-[#202327] hover:text-[#EFF3F4]"
+            className="flex h-11 w-11 items-center justify-center rounded text-[#71767B] hover:bg-[#202327] hover:text-[#EFF3F4] md:h-6 md:w-6"
           >
-            <ZoomIn className="h-3 w-3" />
+            <ZoomIn className="h-4 w-4 md:h-3 md:w-3" />
           </button>
-          <span className="ml-1 w-8 shrink-0 text-right font-mono text-[9px] text-[#53585E]">
+          <span className="ml-0.5 w-8 shrink-0 text-right font-mono text-[10px] text-[#53585E] md:ml-1 md:text-[9px]">
             {zoom}x
           </span>
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-auto">
+      {isEmpty && (
+        <div className="flex shrink-0 items-center gap-2 border-b border-[#2F3336] bg-[#0F1113] px-3 py-2 text-[11px] text-[#71767B]">
+          <span className="shrink-0 font-medium text-[#EFF3F4]">Timeline is empty.</span>
+          <span className="truncate">Import media to start editing.</span>
+        </div>
+      )}
+
+      <div className="min-h-0 flex-1 overflow-auto overscroll-contain">
         <div style={{ width: contentWidth }} className="relative">
-          <div className="sticky top-0 z-20 flex bg-[#16181C]">
-            <div className="w-32 shrink-0 border-r border-[#2F3336] px-2 py-1">
-              <span className="font-mono text-[9px] text-[#53585E]">
+          <div className="sticky top-0 z-30 flex bg-[#16181C]">
+            <div className="sticky left-0 z-40 w-32 shrink-0 border-r border-b border-[#2F3336] bg-[#16181C] px-2 py-1">
+              <span className="font-mono text-[10px] text-[#53585E] md:text-[9px]">
                 {formatTimecode(playheadFrame, fps)}
               </span>
             </div>
@@ -182,14 +196,14 @@ export function MultiTrackTimeline({
                 if (event.buttons === 1) seekFromClientX(event.clientX)
               }}
               className="relative min-w-0 flex-1 cursor-pointer border-b border-[#2F3336] py-1"
-              style={{ height: 22 }}
+              style={{ height: 28 }}
             >
               {Array.from({ length: Math.ceil(totalFrames / tickStep) + 1 }, (_, index) => {
                 const frame = index * tickStep
                 return (
                   <span
                     key={frame}
-                    className="absolute top-0.5 font-mono text-[8px] text-[#53585E]"
+                    className="absolute top-1.5 font-mono text-[9px] text-[#53585E] md:text-[8px]"
                     style={{ left: frame * pixelsPerFrame }}
                   >
                     {(frame / fps).toFixed(frame % fps === 0 ? 0 : 1)}s
@@ -199,8 +213,11 @@ export function MultiTrackTimeline({
             </div>
           </div>
 
-          <div className="absolute inset-y-0 left-32 z-30 w-px bg-[#FF6B35]" style={{ left: 128 + playheadFrame * pixelsPerFrame }}>
-            <div className="absolute -top-0 -left-1 h-2 w-2 rounded-full bg-[#FF6B35]" />
+          <div
+            className="pointer-events-none absolute inset-y-0 z-[35] w-0.5 -translate-x-1/2 bg-[#FF6B35]"
+            style={{ left: TRACK_LABEL_WIDTH + playheadFrame * pixelsPerFrame }}
+          >
+            <div className="absolute top-0 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-[#FF6B35] shadow-[0_0_0_2px_rgba(10,11,13,0.9)]" />
           </div>
 
           {tracks.map((track) => (

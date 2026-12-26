@@ -1,8 +1,7 @@
-import {
-  createDefaultTransform,
-  type AspectPreset,
-  type EditorClip,
-  type EditorTrack,
+import type {
+  AspectPreset,
+  EditorClip,
+  EditorTrack,
 } from '../../components/editor/types';
 
 export const PROJECTS_STORAGE_KEY = 'quantcooks.projects.v1';
@@ -97,77 +96,28 @@ export function createBaseTracks(): EditorTrack[] {
   ];
 }
 
+// Legacy demo/mock clips that earlier builds seeded into every new project.
+// They reference no imported media (assetId: null), so they are stripped on read.
+const LEGACY_MOCK_CLIP_IDS = new Set([
+  'clip-open',
+  'clip-main',
+  'clip-overlay',
+  'clip-bed',
+  'clip-caption',
+]);
+
+function stripLegacyMockClips(clips: EditorClip[]): EditorClip[] {
+  return clips.filter(
+    (clip) => !(clip.assetId === null && LEGACY_MOCK_CLIP_IDS.has(clip.id)),
+  );
+}
+
 export function createBaseClips(
-  template?: string,
-  options: CreateProjectOptions = {},
+  _template?: string,
+  _options: CreateProjectOptions = {},
 ): EditorClip[] {
-  const fps = DEFAULT_PROJECT_FPS;
-  const config = template ? TEMPLATE_CONFIG[template] : undefined;
-  const hook = options.captionText?.trim() || config?.hook || 'Three minutes that change the edit.';
-  const totalSeconds = Math.max(5, options.durationSeconds ?? 20);
-  const openSeconds = Math.min(6, Math.max(2, Math.round(totalSeconds * 0.3)));
-  const mainSeconds = Math.max(3, totalSeconds - openSeconds);
-
-  const clips: EditorClip[] = [
-    {
-      id: 'clip-open',
-      trackId: 'V1',
-      trackType: 'VIDEO',
-      assetId: null,
-      name: options.styleLabel ? `${options.styleLabel} — Intro` : 'Opening Shot',
-      startFrame: 0,
-      durationFrames: fps * openSeconds,
-      transform: createDefaultTransform(),
-      effects: options.styleLabel ? [options.styleLabel] : [],
-    },
-    {
-      id: 'clip-main',
-      trackId: 'V1',
-      trackType: 'VIDEO',
-      assetId: null,
-      name: options.mode === 'image' ? 'Key Art Frame' : 'Main Sequence',
-      startFrame: fps * openSeconds,
-      durationFrames: fps * mainSeconds,
-      transform: createDefaultTransform(),
-      effects: [],
-    },
-    {
-      id: 'clip-overlay',
-      trackId: 'V2',
-      trackType: 'VIDEO',
-      assetId: null,
-      name: 'Lower Third',
-      startFrame: fps * Math.min(openSeconds + 1, Math.max(2, totalSeconds - 4)),
-      durationFrames: fps * Math.min(5, totalSeconds),
-      transform: { ...createDefaultTransform(), posY: 32, scale: 60 },
-      effects: [],
-    },
-    {
-      id: 'clip-bed',
-      trackId: options.mode === 'audio' ? 'A1' : 'A2',
-      trackType: 'AUDIO',
-      assetId: null,
-      name: options.mode === 'audio' ? 'AI Generated Audio Bed' : 'Neon Drift',
-      startFrame: 0,
-      durationFrames: fps * totalSeconds,
-      transform: { ...createDefaultTransform(), volume: options.mode === 'audio' ? 85 : 45 },
-      effects: [],
-    },
-    {
-      id: 'clip-caption',
-      trackId: 'C1',
-      trackType: 'CAPTION',
-      assetId: null,
-      name: 'Caption 1',
-      startFrame: fps * 1,
-      durationFrames: fps * Math.min(6, Math.max(3, totalSeconds - 1)),
-      transform: createDefaultTransform(),
-      captionText: hook,
-      effects: [],
-    },
-  ];
-
-  return clips;
+  // Nothing is pre-seeded: new projects start with an empty, real timeline.
+  return [];
 }
 
 function getStorage(): Storage | null {
@@ -204,15 +154,20 @@ function readAllRecords(): QuantCooksProjectRecord[] {
     if (!raw) return [];
     const parsed = JSON.parse(raw) as unknown;
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (item): item is QuantCooksProjectRecord =>
-        Boolean(item) &&
-        typeof item === 'object' &&
-        typeof (item as QuantCooksProjectRecord).id === 'string' &&
-        typeof (item as QuantCooksProjectRecord).title === 'string' &&
-        Array.isArray((item as QuantCooksProjectRecord).tracks) &&
-        Array.isArray((item as QuantCooksProjectRecord).clips),
-    );
+    return parsed
+      .filter(
+        (item): item is QuantCooksProjectRecord =>
+          Boolean(item) &&
+          typeof item === 'object' &&
+          typeof (item as QuantCooksProjectRecord).id === 'string' &&
+          typeof (item as QuantCooksProjectRecord).title === 'string' &&
+          Array.isArray((item as QuantCooksProjectRecord).tracks) &&
+          Array.isArray((item as QuantCooksProjectRecord).clips),
+      )
+      .map((item) => ({
+        ...item,
+        clips: stripLegacyMockClips(item.clips),
+      }));
   } catch {
     return [];
   }
