@@ -45,11 +45,11 @@
     radial-gradient(30% 40% at 30% 75%, rgba(76, 141, 255, 0.13), transparent 70%);
 }
 .qc-hero > * { position: relative; z-index: 1; }
-.qc-hero h1 { font-size: clamp(40px, 4.8vw, 64px); line-height: 1.02; font-weight: 750; }
+.qc-hero h1 { font-size: clamp(36px, 4vw, 52px); line-height: 1.08; font-weight: 750; }
 .qc-hero h1,
 .qc-hero h1 em { text-wrap: balance; }
 .qc-hero h1 em {
-  font-style: normal; display: block;
+  font-style: normal; display: block; padding-bottom: 0.08em;
   background: linear-gradient(95deg, #ffb38a, #ff6b35 45%, #c56bff);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
