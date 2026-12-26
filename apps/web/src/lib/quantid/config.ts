@@ -25,6 +25,15 @@ export const QUANTID_CLIENT_ID = readString(
 
 export const QUANTID_SCOPES = ['openid', 'profile', 'email'] as const
 
+/**
+ * Cloud projects. Off until QuantID has the studio resource registered:
+ * asking for an unregistered resource or scope would break sign-in.
+ */
+export const STUDIO_PROJECTS_ENABLED = ENV.VITE_STUDIO_PROJECTS === '1'
+export const STUDIO_RESOURCE = 'https://drive.quantrinity.in/studio'
+export const STUDIO_SCOPES = ['studio.read', 'studio.write'] as const
+export const STUDIO_TOKEN_STORAGE_KEY = 'quantcooks.studio.token'
+
 export const QUANTID_WEB_REDIRECT_PATH = '/auth/quantid/callback'
 
 export const QUANTID_SESSION_STORAGE_KEY = 'quantcooks.session'

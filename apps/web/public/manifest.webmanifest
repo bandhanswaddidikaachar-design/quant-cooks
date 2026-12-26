@@ -1,7 +1,7 @@
 {
   "name": "QuantCooks",
   "short_name": "QuantCooks",
-  "description": "QuantCooks — Sovereign AI video editor by Quantrinity with 18 local creative apps and WebCodecs GPU preview.",
+  "description": "QuantCooks: creative tools by Quantrinity, with a video editor that runs in your browser.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
