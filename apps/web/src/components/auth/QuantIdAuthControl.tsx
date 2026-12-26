@@ -90,7 +90,7 @@ export function QuantIdAuthControl({
 
         <button
           type="button"
-          onClick={() => logoutQuantId()}
+          onClick={() => void logoutQuantId().then(() => window.location.assign('/'))}
           aria-label="Sign out"
           title="Sign out"
           className={`flex shrink-0 items-center justify-center rounded-full text-[#9BA1A6] transition-colors hover:bg-[#202327] hover:text-[#F91880] ${

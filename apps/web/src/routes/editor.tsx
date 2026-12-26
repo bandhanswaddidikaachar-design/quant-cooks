@@ -1,3 +1,4 @@
+import { requireSignIn } from '../lib/auth/gate'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import {
@@ -32,6 +33,7 @@ import {
 } from '../components/editor/types'
 
 export const Route = createFileRoute('/editor')({
+  beforeLoad: ({ location }) => requireSignIn(location.href),
   validateSearch: (search: Record<string, unknown>): { project?: string; template?: string } => ({
     project: typeof search.project === 'string' ? search.project : undefined,
     template: typeof search.template === 'string' ? search.template : undefined,

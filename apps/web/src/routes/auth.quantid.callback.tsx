@@ -1,10 +1,11 @@
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import { ArrowLeft, Loader2, Mail, ShieldAlert } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import {
   QuantIdError,
   completeQuantIdSignIn,
   startQuantIdSignIn,
+  takeReturnPath,
 } from '../lib/quantid/flow'
 
 export const Route = createFileRoute('/auth/quantid/callback')({
@@ -12,7 +13,6 @@ export const Route = createFileRoute('/auth/quantid/callback')({
 })
 
 function QuantIdCallbackPage() {
-  const navigate = useNavigate()
   const startedRef = useRef(false)
   const [error, setError] = useState<string | null>(null)
   const [retrying, setRetrying] = useState(false)
@@ -24,7 +24,7 @@ function QuantIdCallbackPage() {
     const run = async () => {
       try {
         await completeQuantIdSignIn(window.location.search)
-        await navigate({ to: '/', replace: true })
+        window.location.replace(takeReturnPath())
       } catch (err) {
         if (err instanceof QuantIdError) {
           setError(err.message)
@@ -35,7 +35,7 @@ function QuantIdCallbackPage() {
     }
 
     void run()
-  }, [navigate])
+  }, [])
 
   const handleRetry = async () => {
     setRetrying(true)

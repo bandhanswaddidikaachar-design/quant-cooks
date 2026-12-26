@@ -55,6 +55,8 @@
 }
 .qc-hero p { margin-top: 24px; max-width: 30em; font-size: 18px; }
 .qc-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.qc-site button.qc-button { min-height: 48px; padding: 0 24px; border-radius: 999px; border: 1px solid var(--flame); background: var(--flame); color: #190a03; font: inherit; font-weight: 650; font-size: 15px; cursor: pointer; }
+.qc-site button.qc-button:disabled { opacity: 0.6; }
 .qc-site a.qc-button {
   display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px;
   border-radius: 999px; font-weight: 650; font-size: 15px;

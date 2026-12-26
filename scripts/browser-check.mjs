@@ -1,4 +1,5 @@
 // Browser checks against a running build. BASE=http://127.0.0.1:5173 node scripts/browser-check.mjs
+import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 
 const BASE = process.env.BASE ?? 'http://127.0.0.1:5173';
@@ -10,8 +11,50 @@ const check = (name, ok, detail = '') => {
 
 const browser = await chromium.launch();
 
+/** A browser that already holds a session signed with the test server's key. */
+async function signedIn(viewport) {
+  const context = await browser.newContext({ viewport });
+  await context.addCookies([{ name: 'qc_session', value: readFileSync(process.env.TOKEN_FILE, 'utf8'), url: BASE }]);
+  await context.addInitScript(() => {
+    const exp = Math.floor(Date.now() / 1000) + 3600;
+    localStorage.setItem('quantcooks.session', JSON.stringify({ sub: 'test-user', name: 'Test User', email: 'test@example.com', exp, createdAt: Date.now() }));
+  });
+  return context;
+}
+
+for (const [width, height] of [[1366, 850], [390, 844]]) {
+  const context = await browser.newContext({ viewport: { width, height } });
+  const page = await context.newPage();
+  for (const path of ['/film', '/editor', '/projects']) {
+    await page.goto(BASE + path, { waitUntil: 'networkidle' });
+    check(`signed out ${path} asks to sign in at ${width}`, new URL(page.url()).pathname === '/signin', page.url());
+  }
+  // In-app navigation must be gated too, not only page loads.
+  await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await page.getByRole('link', { name: 'Open the video editor' }).click();
+  await page.waitForURL(/signin/, { timeout: 15000 }).catch(() => {});
+  check(`signed out in-app click is gated at ${width}`, new URL(page.url()).pathname === '/signin', page.url());
+  const scroll = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  check(`sign-in page fits at ${width}`, scroll <= 0, `${scroll}px`);
+  await context.close();
+
+  const member = await signedIn({ width, height });
+  const inside = await member.newPage();
+  const errors = [];
+  inside.on('pageerror', (e) => errors.push(String(e)));
+  await inside.goto(BASE + '/', { waitUntil: 'networkidle' });
+  check(`signed in home names the account at ${width}`, (await inside.locator('#your-projects').innerText()).includes('Test User'));
+  await inside.getByRole('link', { name: 'Open the video editor' }).click();
+  await inside.waitForTimeout(3000);
+  check(`signed in reaches the editor at ${width}`, new URL(inside.url()).pathname === '/editor', inside.url());
+  await inside.goto(BASE + '/film', { waitUntil: 'networkidle' });
+  check(`signed in reaches /film at ${width}`, new URL(inside.url()).pathname === '/film', inside.url());
+  check(`no page errors at ${width}`, errors.length === 0, errors.join(' | '));
+  await member.close();
+}
+
 {
-  const context = await browser.newContext({ viewport: { width: 1366, height: 850 } });
+  const context = await signedIn({ width: 1366, height: 850 });
   const page = await context.newPage();
   const ids = () =>
     page.evaluate(() => JSON.parse(localStorage.getItem('quantcooks.projects.v1') || '[]').map((p) => p.id));

@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { STUDIO_PROJECTS_ENABLED } from '../../lib/quantid/config'
+import { useQuantIdSession } from '../../lib/quantid/useQuantIdSession'
 import { listProjects, type QuantCooksProjectRecord } from '../../lib/storage/projects'
 
 import { CloudProjects } from './CloudProjects'
@@ -10,6 +11,7 @@ import { CloudProjects } from './CloudProjects'
  * Cloud projects appear only when VITE_STUDIO_PROJECTS=1 at build time.
  */
 export function ProjectsStrip() {
+  const session = useQuantIdSession()
   const [projects, setProjects] = useState<QuantCooksProjectRecord[] | null>(null)
 
   useEffect(() => {
@@ -23,6 +25,12 @@ export function ProjectsStrip() {
     <section id="your-projects" className="qc-section" data-reveal>
       <p className="qc-kicker">Your projects</p>
       <h2>Pick up where you stopped.</h2>
+      {session && (
+        <p className="qc-lead">
+          Signed in as {session.name ?? session.preferred_username ?? session.sub}
+          {session.email ? ` (${session.email})` : ''}.
+        </p>
+      )}
       <p className="qc-lead">
         {STUDIO_PROJECTS_ENABLED
           ? 'Projects made in the video editor are saved in this browser. Cloud projects follow your QuantID.'
