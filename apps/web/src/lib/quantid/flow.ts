@@ -17,6 +17,7 @@ import {
   createPkcePair,
   createState,
 } from './pkce'
+import { hasOnlyAudience } from '../site/studio-token'
 
 export type QuantIdErrorCode =
   | 'cancelled'
@@ -647,7 +648,11 @@ export async function completeQuantIdSignIn(
     }
 
     clearPending()
-    if (STUDIO_PROJECTS_ENABLED && tokens.accessToken) {
+    if (
+      STUDIO_PROJECTS_ENABLED &&
+      tokens.accessToken &&
+      hasOnlyAudience(tokens.accessToken, STUDIO_RESOURCE)
+    ) {
       saveStudioToken(tokens.accessToken, tokens.expiresIn)
     }
     saveQuantIdSession(session)

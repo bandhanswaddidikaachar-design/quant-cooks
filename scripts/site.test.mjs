@@ -8,6 +8,7 @@ import { gzipSync } from 'node:zlib';
 import { ALIASES, GROUPS, TOOLS, availabilityLabel, findTool } from '../apps/web/src/lib/site/catalog.ts';
 import { chooseHeroMode } from '../apps/web/src/lib/site/hero-mode.ts';
 import { studioTarget } from '../apps/web/src/lib/site/studio-proxy.ts';
+import { hasOnlyAudience } from '../apps/web/src/lib/site/studio-token.ts';
 
 const SRC = resolve(dirname(fileURLToPath(import.meta.url)), '../apps/web/src');
 const SITE_FILES = [
@@ -19,6 +20,8 @@ const SITE_FILES = [
   'components/site/ProjectsStrip.tsx',
   'components/site/CloudProjects.tsx',
   'lib/site/studio.ts',
+  'lib/site/studio-proxy.ts',
+  'lib/site/studio-token.ts',
   'components/site/useSiteMotion.ts',
   'components/site/site.css',
   'routes/index.tsx',
@@ -79,8 +82,25 @@ describe('project storage proxy', () => {
     }
     assert.equal(studioTarget(base, '../files'), null);
   });
+  it('refuses still-encoded dot segments', () => {
+    for (const bad of ['%2e%2e/files', '%2E./files', 'projects/%2e%2e/%2e%2e/files']) {
+      assert.equal(studioTarget(base, bad), null, bad);
+    }
+  });
   it('cannot be pointed at another host', () => {
     assert.equal(new URL(studioTarget(base, '/evil.example/x')).host, 'drive.example');
+  });
+});
+
+describe('studio token', () => {
+  const studio = 'https://drive.quantrinity.in/studio';
+  const jwt = (claims) => `h.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.s`;
+  it('is kept only when its audience is the studio resource alone', () => {
+    assert.equal(hasOnlyAudience(jwt({ aud: studio }), studio), true);
+    assert.equal(hasOnlyAudience(jwt({ aud: [studio] }), studio), true);
+    for (const token of [jwt({ aud: 'quantcooks' }), jwt({ aud: [studio, 'drive'] }), jwt({}), 'opaque']) {
+      assert.equal(hasOnlyAudience(token, studio), false, token);
+    }
   });
 });
 
