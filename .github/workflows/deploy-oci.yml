@@ -49,10 +49,16 @@ jobs:
         run: pnpm --prefix apps/web install --no-frozen-lockfile
 
       - name: Run unit tests
-        run: node --test scripts/quantcooks.test.mjs
+        run: node --test scripts/quantcooks.test.mjs scripts/site.test.mjs
+
+      - name: Run vitest
+        run: pnpm --prefix apps/web run test
 
       - name: Build web editor bundle
         run: pnpm --prefix apps/web run build
+
+      - name: Smoke test the server bundle
+        run: node scripts/smoke-server.mjs
 
       - name: Package release archive
         run: |

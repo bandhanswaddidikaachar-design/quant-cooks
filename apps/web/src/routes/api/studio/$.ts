@@ -12,6 +12,8 @@ const fail = (status: number, error: string) => Response.json({ error }, { statu
 
 /** Forwards a Bearer request to drive-core. Cookies are never forwarded. */
 async function forward(request: Request, splat: string): Promise<Response> {
+  // Off until drive-core serves /v1/studio and QuantID knows the studio resource.
+  if (process.env.STUDIO_PROJECTS !== '1') return fail(404, 'Not found.')
   if (!request.headers.get('authorization')?.startsWith('Bearer ')) {
     return fail(401, 'Sign in with QuantID.')
   }
