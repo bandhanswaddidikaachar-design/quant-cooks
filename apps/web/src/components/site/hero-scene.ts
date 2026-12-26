@@ -138,7 +138,7 @@ void main() {
   float diffuse = max(dot(n, light), 0.0);
   float shine = pow(max(dot(reflect(-light, n), view), 0.0), 28.0);
   float rim = pow(1.0 - max(dot(n, view), 0.0), 2.5);
-  vec3 color = uColor * (0.28 + 0.72 * diffuse + uGlow)
+  vec3 color = uColor * (0.5 + 0.6 * diffuse + uGlow)
     + vec3(1.0, 0.86, 0.72) * shine * 0.6
     + vec3(0.25, 0.55, 1.0) * rim * 0.55;
   gl_FragColor = vec4(color, 1.0);

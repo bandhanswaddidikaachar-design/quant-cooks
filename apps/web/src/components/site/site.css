@@ -46,6 +46,8 @@
 }
 .qc-hero > * { position: relative; z-index: 1; }
 .qc-hero h1 { font-size: clamp(40px, 4.8vw, 64px); line-height: 1.02; font-weight: 750; }
+.qc-hero h1,
+.qc-hero h1 em { text-wrap: balance; }
 .qc-hero h1 em {
   font-style: normal; display: block;
   background: linear-gradient(95deg, #ffb38a, #ff6b35 45%, #c56bff);
