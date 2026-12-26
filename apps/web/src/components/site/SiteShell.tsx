@@ -39,7 +39,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       <header className="qc-header">
-        <Link to="/" className="qc-brand">
+        <Link to="/" className="qc-brand" aria-label="QuantCooks home">
           <Mark />
           <span>QuantCooks</span>
         </Link>
