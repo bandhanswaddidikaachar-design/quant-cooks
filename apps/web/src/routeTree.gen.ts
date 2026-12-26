@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CreateRouteImport } from './routes/create'
+import { Route as ToolRouteImport } from './routes/$tool'
+import { Route as ApiStudioSplatRouteImport } from './routes/api/studio/$'
 import { Route as EditorRouteImport } from './routes/editor'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as ApiAiShotlistRouteImport } from './routes/api/ai/shotlist'
@@ -24,6 +26,16 @@ const IndexRoute = IndexRouteImport.update({
 const CreateRoute = CreateRouteImport.update({
   id: '/create',
   path: '/create',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolRoute = ToolRouteImport.update({
+  id: '/$tool',
+  path: '/$tool',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiStudioSplatRoute = ApiStudioSplatRouteImport.update({
+  id: '/api/studio/$',
+  path: '/api/studio/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EditorRoute = EditorRouteImport.update({
@@ -49,6 +61,8 @@ const AuthQuantidCallbackRoute = AuthQuantidCallbackRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$tool': typeof ToolRoute
+  '/api/studio/$': typeof ApiStudioSplatRoute
   '/create': typeof CreateRoute
   '/editor': typeof EditorRoute
   '/projects': typeof ProjectsRoute
@@ -57,6 +71,8 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$tool': typeof ToolRoute
+  '/api/studio/$': typeof ApiStudioSplatRoute
   '/create': typeof CreateRoute
   '/editor': typeof EditorRoute
   '/projects': typeof ProjectsRoute
@@ -66,6 +82,8 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/$tool': typeof ToolRoute
+  '/api/studio/$': typeof ApiStudioSplatRoute
   '/create': typeof CreateRoute
   '/editor': typeof EditorRoute
   '/projects': typeof ProjectsRoute
@@ -76,6 +94,8 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/$tool'
+    | '/api/studio/$'
     | '/create'
     | '/editor'
     | '/projects'
@@ -84,6 +104,8 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/$tool'
+    | '/api/studio/$'
     | '/create'
     | '/editor'
     | '/projects'
@@ -92,6 +114,8 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/$tool'
+    | '/api/studio/$'
     | '/create'
     | '/editor'
     | '/projects'
@@ -101,6 +125,8 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ToolRoute: typeof ToolRoute
+  ApiStudioSplatRoute: typeof ApiStudioSplatRoute
   CreateRoute: typeof CreateRoute
   EditorRoute: typeof EditorRoute
   ProjectsRoute: typeof ProjectsRoute
@@ -115,6 +141,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$tool': {
+      id: '/$tool'
+      path: '/$tool'
+      fullPath: '/$tool'
+      preLoaderRoute: typeof ToolRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/studio/$': {
+      id: '/api/studio/$'
+      path: '/api/studio/$'
+      fullPath: '/api/studio/$'
+      preLoaderRoute: typeof ApiStudioSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/create': {
@@ -157,6 +197,8 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ToolRoute: ToolRoute,
+  ApiStudioSplatRoute: ApiStudioSplatRoute,
   CreateRoute: CreateRoute,
   EditorRoute: EditorRoute,
   ProjectsRoute: ProjectsRoute,

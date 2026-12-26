@@ -22,7 +22,7 @@ export const Route = createRootRoute({
       {
         name: 'description',
         content:
-          'QuantCooks — Sovereign multi-track AI video editor by Quantrinity, powered by WebCodecs, FFmpeg LGPL, and 18 local Rust/WASM creative apps.',
+          'QuantCooks: creative tools by Quantrinity, with a video editor that runs in your browser.',
       },
       {
         name: 'application-name',

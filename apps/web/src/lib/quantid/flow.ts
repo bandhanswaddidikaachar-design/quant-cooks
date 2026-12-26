@@ -4,6 +4,10 @@ import {
   QUANTID_PENDING_STORAGE_KEY,
   QUANTID_SCOPES,
   QUANTID_SESSION_STORAGE_KEY,
+  STUDIO_PROJECTS_ENABLED,
+  STUDIO_RESOURCE,
+  STUDIO_SCOPES,
+  STUDIO_TOKEN_STORAGE_KEY,
   getQuantIdDiscoveryUrl,
   getQuantIdRedirectUri,
 } from './config'
@@ -13,6 +17,7 @@ import {
   createPkcePair,
   createState,
 } from './pkce'
+import { hasOnlyAudience } from '../site/studio-token'
 
 export type QuantIdErrorCode =
   | 'cancelled'
@@ -184,9 +189,13 @@ export async function buildAuthorizeUrl(params: {
     nonce: params.nonce,
     code_challenge: params.codeChallenge,
     code_challenge_method: 'S256',
-  }).toString()
+  })
+  if (STUDIO_PROJECTS_ENABLED) {
+    search.set('scope', `${search.get('scope')} ${STUDIO_SCOPES.join(' ')}`)
+    search.set('resource', STUDIO_RESOURCE)
+  }
   const separator = endpoint.includes('?') ? '&' : '?'
-  return `${endpoint}${separator}${search}`
+  return `${endpoint}${separator}${search.toString()}`
 }
 
 function getBrowserStorage(kind: 'local' | 'session'): Storage | null {
@@ -306,6 +315,7 @@ export async function exchangeCode(params: {
     client_id: QUANTID_CLIENT_ID,
     code_verifier: params.codeVerifier,
   })
+  if (STUDIO_PROJECTS_ENABLED) tokenParams.set('resource', STUDIO_RESOURCE)
 
   let tokenResponse: Response
   try {
@@ -516,7 +526,37 @@ export function saveQuantIdSession(session: QuantIdSession): void {
   emitAuthChange()
 }
 
+/** Access token for cloud projects: this tab only, gone when it expires. */
+export function loadStudioToken(now = Date.now()): string | null {
+  try {
+    const raw = getBrowserStorage('session')?.getItem(STUDIO_TOKEN_STORAGE_KEY)
+    if (!raw) return null
+    const saved = JSON.parse(raw) as { token?: unknown; expiresAt?: unknown }
+    return typeof saved.token === 'string' && typeof saved.expiresAt === 'number' && saved.expiresAt > now
+      ? saved.token
+      : null
+  } catch {
+    return null
+  }
+}
+
+function saveStudioToken(token: string, expiresInSeconds = 900): void {
+  try {
+    getBrowserStorage('session')?.setItem(
+      STUDIO_TOKEN_STORAGE_KEY,
+      JSON.stringify({ token, expiresAt: Date.now() + expiresInSeconds * 1000 }),
+    )
+  } catch {
+    // private mode: cloud projects ask the user to sign in again
+  }
+}
+
 export function logoutQuantId(): void {
+  try {
+    getBrowserStorage('session')?.removeItem(STUDIO_TOKEN_STORAGE_KEY)
+  } catch {
+    // ignore
+  }
   const local = getBrowserStorage('local')
   if (local) {
     try {
@@ -608,6 +648,13 @@ export async function completeQuantIdSignIn(
     }
 
     clearPending()
+    if (
+      STUDIO_PROJECTS_ENABLED &&
+      tokens.accessToken &&
+      hasOnlyAudience(tokens.accessToken, STUDIO_RESOURCE)
+    ) {
+      saveStudioToken(tokens.accessToken, tokens.expiresIn)
+    }
     saveQuantIdSession(session)
     return session
   } catch (err) {

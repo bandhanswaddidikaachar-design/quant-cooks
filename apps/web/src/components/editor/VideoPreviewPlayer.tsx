@@ -190,11 +190,13 @@ export function VideoPreviewPlayer({
 
           {!activeAsset && (
             <div className="flex flex-col items-center gap-1.5 px-4 text-center">
-              <span className="font-mono text-[9px] tracking-[0.18em] text-[#2F3336] uppercase">
-                No clip at playhead
+              <span className="font-mono text-[9px] tracking-[0.18em] text-[#53585E] uppercase">
+                {clips.length === 0 ? 'No media yet' : 'No clip at playhead'}
               </span>
               <span className="text-[10px] text-[#53585E]">
-                Import media and add it to the V1 track
+                {clips.length === 0
+                  ? 'Import video, audio or images to start editing'
+                  : 'Move the playhead over a clip on the timeline'}
               </span>
             </div>
           )}
@@ -209,62 +211,62 @@ export function VideoPreviewPlayer({
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2 border-t border-[#2F3336] px-3 py-1.5">
+      <div className="flex shrink-0 items-center gap-1 border-t border-[#2F3336] px-2 py-1 md:gap-2 md:px-3 md:py-1.5">
         <button
           type="button"
           onClick={() => onSeek(0)}
           aria-label="Jump to start"
-          className="flex h-6 w-6 items-center justify-center rounded text-[#71767B] hover:bg-[#16181C] hover:text-[#EFF3F4]"
+          className="flex h-11 w-11 items-center justify-center rounded text-[#71767B] hover:bg-[#16181C] hover:text-[#EFF3F4] md:h-6 md:w-6"
         >
-          <SkipBack className="h-3.5 w-3.5" />
+          <SkipBack className="h-4 w-4 md:h-3.5 md:w-3.5" />
         </button>
         <button
           type="button"
           onClick={() => onSeek(Math.max(0, playheadFrame - 1))}
           aria-label="Step one frame back"
-          className="flex h-6 w-6 items-center justify-center rounded text-[#71767B] hover:bg-[#16181C] hover:text-[#EFF3F4]"
+          className="flex h-11 w-11 items-center justify-center rounded text-[#71767B] hover:bg-[#16181C] hover:text-[#EFF3F4] md:h-6 md:w-6"
         >
-          <StepBack className="h-3.5 w-3.5" />
+          <StepBack className="h-4 w-4 md:h-3.5 md:w-3.5" />
         </button>
         <button
           type="button"
           onClick={onTogglePlay}
           aria-label={isPlaying ? 'Pause' : 'Play'}
-          className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FF6B35] text-white hover:bg-[#FF8254]"
+          className="flex h-11 w-11 items-center justify-center rounded-full bg-[#FF6B35] text-white hover:bg-[#FF8254] md:h-7 md:w-7"
         >
           {isPlaying ? (
-            <Pause className="h-3.5 w-3.5" />
+            <Pause className="h-4 w-4 md:h-3.5 md:w-3.5" />
           ) : (
-            <Play className="ml-0.5 h-3.5 w-3.5" />
+            <Play className="ml-0.5 h-4 w-4 md:h-3.5 md:w-3.5" />
           )}
         </button>
         <button
           type="button"
           onClick={() => onSeek(Math.min(totalFrames, playheadFrame + 1))}
           aria-label="Step one frame forward"
-          className="flex h-6 w-6 items-center justify-center rounded text-[#71767B] hover:bg-[#16181C] hover:text-[#EFF3F4]"
+          className="flex h-11 w-11 items-center justify-center rounded text-[#71767B] hover:bg-[#16181C] hover:text-[#EFF3F4] md:h-6 md:w-6"
         >
-          <StepForward className="h-3.5 w-3.5" />
+          <StepForward className="h-4 w-4 md:h-3.5 md:w-3.5" />
         </button>
         <button
           type="button"
           onClick={() => onSeek(totalFrames)}
           aria-label="Jump to end"
-          className="flex h-6 w-6 items-center justify-center rounded text-[#71767B] hover:bg-[#16181C] hover:text-[#EFF3F4]"
+          className="flex h-11 w-11 items-center justify-center rounded text-[#71767B] hover:bg-[#16181C] hover:text-[#EFF3F4] md:h-6 md:w-6"
         >
-          <SkipForward className="h-3.5 w-3.5" />
+          <SkipForward className="h-4 w-4 md:h-3.5 md:w-3.5" />
         </button>
 
-        <div className="ml-2 flex items-baseline gap-2 font-mono">
+        <div className="ml-1 flex min-w-0 items-baseline gap-1.5 font-mono md:ml-2 md:gap-2">
           <span className="text-[11px] font-semibold text-[#EFF3F4]">
             {formatTimecode(playheadFrame, fps)}
           </span>
-          <span className="text-[9px] text-[#53585E]">
+          <span className="hidden text-[9px] text-[#53585E] sm:inline">
             {framesToTicks(playheadFrame, fps).toLocaleString('en-US')} ticks
           </span>
         </div>
 
-        <span className="ml-auto font-mono text-[9px] text-[#53585E]">
+        <span className="ml-auto hidden font-mono text-[9px] text-[#53585E] sm:inline">
           {TICKS_PER_SECOND.toLocaleString('en-US')} ticks/s
         </span>
       </div>

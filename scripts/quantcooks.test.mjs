@@ -140,7 +140,10 @@ describe('QuantCooks NLE Core Arithmetic & Engine Contracts', () => {
     const editorRoute = readFileSync(resolve(ROOT, 'apps/web/src/routes/editor.tsx'), 'utf8');
 
     assert.ok(projectsStore.includes('quantcooks.projects.v1'));
-    assert.ok(createRoute.includes("https://ai.quantrinity.in/v1/chat/completions"));
+    assert.ok(createRoute.includes("fetch('/api/ai/shotlist'"));
+    const shotlistRoute = readFileSync(resolve(ROOT, 'apps/web/src/routes/api/ai/shotlist.ts'), 'utf8');
+    assert.ok(shotlistRoute.includes('process.env.BIFROST_VIRTUAL_KEY'));
+    assert.ok(!createRoute.includes('BIFROST_VIRTUAL_KEY'));
     assert.ok(projectsRoute.includes('createProjectFromTemplate'));
     assert.ok(header.includes('MediaRecorder'));
     assert.ok(header.includes('Render & Download WebM'));

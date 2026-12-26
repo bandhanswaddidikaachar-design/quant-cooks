@@ -15,8 +15,6 @@ export interface TimelineTrackProps {
   onToggleLock: (trackId: string) => void
 }
 
-const TRACK_HEIGHT = 44
-
 export function TimelineTrack({
   track,
   clips,
@@ -73,22 +71,19 @@ export function TimelineTrack({
 
   return (
     <div className="flex border-b border-[#1A1C1F] last:border-b-0">
-      <div
-        className="flex w-32 shrink-0 items-center gap-1 border-r border-[#2F3336] bg-[#16181C] px-2"
-        style={{ height: TRACK_HEIGHT }}
-      >
+      <div className="sticky left-0 z-40 flex h-10 w-32 shrink-0 items-center gap-1 border-r border-[#2F3336] bg-[#16181C] px-2 md:h-11">
         <span
           className="h-4 w-0.5 shrink-0 rounded-full"
           style={{ backgroundColor: color }}
         />
-        <span className="min-w-0 flex-1 truncate font-mono text-[9px] text-[#71767B]">
+        <span className="min-w-0 flex-1 truncate font-mono text-[10px] text-[#71767B] md:text-[9px]">
           {track.id}
         </span>
         <button
           type="button"
           onClick={() => onToggleMute(track.id)}
           aria-label={`${track.muted ? 'Unmute' : 'Mute'} ${track.id}`}
-          className={`flex h-4 w-4 items-center justify-center rounded text-[8px] font-bold transition-colors ${
+          className={`flex h-8 w-8 items-center justify-center rounded text-[10px] font-bold transition-colors md:h-4 md:w-4 md:text-[8px] ${
             track.muted ? 'bg-[#F91880]/20 text-[#F91880]' : 'text-[#53585E] hover:text-[#EFF3F4]'
           }`}
         >
@@ -98,7 +93,7 @@ export function TimelineTrack({
           type="button"
           onClick={() => onToggleLock(track.id)}
           aria-label={`${track.locked ? 'Unlock' : 'Lock'} ${track.id}`}
-          className={`flex h-4 w-4 items-center justify-center rounded text-[8px] font-bold transition-colors ${
+          className={`flex h-8 w-8 items-center justify-center rounded text-[10px] font-bold transition-colors md:h-4 md:w-4 md:text-[8px] ${
             track.locked ? 'bg-[#1D9BF0]/20 text-[#1D9BF0]' : 'text-[#53585E] hover:text-[#EFF3F4]'
           }`}
         >
@@ -107,8 +102,7 @@ export function TimelineTrack({
       </div>
 
       <div
-        className="relative min-w-0 flex-1 overflow-hidden bg-[#0A0B0D]"
-        style={{ height: TRACK_HEIGHT }}
+        className="relative h-10 min-w-0 flex-1 overflow-hidden bg-[#0A0B0D] md:h-11"
         onPointerMove={handleMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
