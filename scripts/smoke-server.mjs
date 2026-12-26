@@ -56,6 +56,12 @@ assert.equal(opened.status, 204);
 assert.match(opened.headers.get('set-cookie'), /^qc_session=.+HttpOnly; Secure; SameSite=Lax$/);
 assert.equal((await post('http://localhost', forged)).status, 401);
 assert.equal((await post('https://evil.example', token)).status, 403);
+const viaProxy = await request('/api/session', {
+  method: 'POST',
+  headers: { host: '127.0.0.1:5173', 'x-forwarded-host': 'cooks.quantrinity.in', origin: 'https://cooks.quantrinity.in', 'sec-fetch-site': 'same-origin', 'content-type': 'application/json' },
+  body: JSON.stringify({ idToken: token }),
+});
+assert.equal(viaProxy.status, 204, 'sign-in through the live proxy');
 say('ok sign-in page and session cookie\n');
 
 assert.equal((await request('/api/ai/shotlist', { method: 'POST', body: '{}' })).status, 401);

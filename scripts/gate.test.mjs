@@ -1,7 +1,7 @@
 // Run: node --test scripts/gate.test.mjs
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readSessionCookie, safeReturnPath, verifyIdToken } from '../apps/web/src/lib/auth/id-token.ts';
+import { readSessionCookie, safeReturnPath, sameOrigin, verifyIdToken } from '../apps/web/src/lib/auth/id-token.ts';
 
 const b64 = (value) => Buffer.from(value).toString('base64url');
 const pair = () => crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
@@ -39,6 +39,23 @@ describe('id token check', () => {
   });
   it('rejects everything when the key is unknown', async () => {
     assert.equal(await verifyIdToken(await token(good), async () => undefined), null);
+  });
+});
+
+describe('same origin behind the live proxy', () => {
+  // Caddy sends Host: 127.0.0.1:5173 and keeps the public name in X-Forwarded-Host.
+  const req = (headers) => new Request('http://127.0.0.1:5173/api/session', { method: 'POST', headers });
+  const proxied = { host: '127.0.0.1:5173', 'x-forwarded-host': 'cooks.quantrinity.in' };
+  const site = 'https://cooks.quantrinity.in';
+  it('accepts this site', () => {
+    assert.equal(sameOrigin(req({ ...proxied, origin: site, 'sec-fetch-site': 'same-origin' })), true);
+    assert.equal(sameOrigin(req({ ...proxied, origin: site })), true);
+  });
+  it('refuses other sites', () => {
+    assert.equal(sameOrigin(req({ ...proxied, origin: 'https://evil.example', 'sec-fetch-site': 'cross-site' })), false);
+    assert.equal(sameOrigin(req({ ...proxied, origin: site, 'sec-fetch-site': 'same-site' })), false);
+    assert.equal(sameOrigin(req({ ...proxied, origin: 'https://evil.example' })), false);
+    assert.equal(sameOrigin(req(proxied)), false);
   });
 });
 

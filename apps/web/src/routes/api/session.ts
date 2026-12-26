@@ -1,23 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { sessionCookie, verifyIdToken } from '../../lib/auth/id-token'
+import { sameOrigin, sessionCookie, verifyIdToken } from '../../lib/auth/id-token'
 
 const reply = (status: number, cookie?: string) =>
   new Response(null, {
     status,
     headers: { 'cache-control': 'no-store', ...(cookie ? { 'set-cookie': cookie } : {}) },
   })
-
-/** Stops another site from signing a visitor in or out. */
-function sameOrigin(request: Request): boolean {
-  const origin = request.headers.get('origin')
-  if (!origin) return false
-  const host = request.headers.get('host') ?? new URL(request.url).host
-  try {
-    return new URL(origin).host === host
-  } catch {
-    return false
-  }
-}
 
 export const Route = createFileRoute('/api/session')({
   server: {
