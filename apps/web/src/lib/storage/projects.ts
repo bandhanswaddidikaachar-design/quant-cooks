@@ -193,6 +193,11 @@ export function listProjects(): QuantCooksProjectRecord[] {
     .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
 }
 
+/** The project that /editor opens when the address names none. */
+export function latestProjectId(template?: string): string | undefined {
+  return listProjects().find((record) => !template || record.template === template)?.id;
+}
+
 export function loadProject(id: string): QuantCooksProjectRecord | null {
   if (!id) return null;
   const match = readAllRecords().find((entry) => entry.id === id);

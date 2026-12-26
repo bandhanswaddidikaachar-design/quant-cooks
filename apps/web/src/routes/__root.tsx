@@ -39,7 +39,7 @@ export const Route = createRootRoute({
       {
         property: 'og:description',
         content:
-          'Edit, grade, and render without cloud limits. 18 local creative apps, WebCodecs GPU preview, and zero lock-in.',
+          'Edit, grade, and render without cloud limits. Video, picture, design and office tools, a WebCodecs GPU preview, and zero lock-in.',
       },
       {
         property: 'og:type',
