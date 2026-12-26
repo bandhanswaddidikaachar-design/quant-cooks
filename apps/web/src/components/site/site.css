@@ -135,7 +135,7 @@
 .qc-platforms { list-style: none; margin: 36px 0; padding: 0; border-top: 1px solid var(--line); }
 .qc-platforms li { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; border-bottom: 1px solid var(--line); }
 .qc-platforms li > span:last-child { color: var(--dim); font-size: 14px; }
-.qc-siblings { display: flex; justify-content: space-between; gap: 16px; }
+.qc-siblings { margin-top: 28px; display: flex; justify-content: space-between; gap: 16px; }
 .qc-siblings a { display: inline-flex; align-items: center; min-height: 44px; color: var(--dim); }
 
 .qc-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; max-width: 1200px; margin: 0 auto; padding: 36px 20px 48px; border-top: 1px solid var(--line); font-size: 13px; }

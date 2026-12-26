@@ -15,7 +15,8 @@ export function useSiteMotion(root: RefObject<HTMLElement | null>) {
         entry.target.classList.remove('qc-hidden')
         observer.unobserve(entry.target)
       }
-    })
+      // Start a little below the fold so blocks are in place as they arrive.
+    }, { rootMargin: '0px 0px 20% 0px' })
     for (const block of node.querySelectorAll<HTMLElement>('[data-reveal]')) {
       if (block.getBoundingClientRect().top < window.innerHeight) continue
       block.classList.add('qc-hidden')
