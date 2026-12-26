@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   ARTCRAFT_ATTACHMENT_SPECS,
   artcraftBridge,
@@ -85,6 +85,10 @@ describe('QuantCooks Creative Platform', () => {
     const base = quantStudioClient.getBaseUrl()
     expect(base).toBe('http://localhost:4260')
 
+    // No QuantStudio service runs in tests: check the request the client sends.
+    const fetchStub = vi.fn(async () => Response.json({ accepted: true, engineId: 'quant-film' }))
+    vi.stubGlobal('fetch', fetchStub)
+
     const plan = await quantStudioClient.planExport('proj-1', {
       videoCodec: 'vp9',
       audioCodec: 'opus',
@@ -94,5 +98,10 @@ describe('QuantCooks Creative Platform', () => {
     })
     expect(plan.accepted).toBe(true)
     expect(plan.engineId).toBe('quant-film')
+    expect(fetchStub).toHaveBeenCalledWith(
+      'http://localhost:4260/v1/timelines/proj-1/export-plan',
+      expect.objectContaining({ method: 'POST', body: expect.stringContaining('"videoCodec":"vp9"') }),
+    )
+    vi.unstubAllGlobals()
   })
 })
