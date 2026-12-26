@@ -35,7 +35,7 @@ jobs:
         run: pnpm --prefix apps/web install --no-frozen-lockfile
 
       - name: Run node test suite
-        run: node --test scripts/quantcooks.test.mjs scripts/site.test.mjs
+        run: node --test scripts/quantcooks.test.mjs scripts/site.test.mjs scripts/editor-reload.test.mjs scripts/gate.test.mjs
 
       - name: Run vitest
         run: pnpm --prefix apps/web run test
@@ -48,3 +48,11 @@ jobs:
 
       - name: Smoke test the server bundle
         run: node scripts/smoke-server.mjs
+
+      - name: Browser checks
+        run: |
+          npm i --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+          TOKEN_FILE="$RUNNER_TEMP/test-token" node scripts/test-server.mjs > preview.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS -o /dev/null http://127.0.0.1:5173/ && break; sleep 2; done
+          TOKEN_FILE="$RUNNER_TEMP/test-token" node scripts/browser-check.mjs

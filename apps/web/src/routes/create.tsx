@@ -1,3 +1,4 @@
+import { requireSignIn } from '../lib/auth/gate'
 import { useState, type ReactNode } from 'react'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import {
@@ -15,6 +16,7 @@ import type { AspectPreset } from '../components/editor/types'
 import { QuantIdAuthControl } from '../components/auth/QuantIdAuthControl'
 
 export const Route = createFileRoute('/create')({
+  beforeLoad: ({ location }) => requireSignIn(location.href),
   component: AiCreateStudio,
 })
 

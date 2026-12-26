@@ -2,14 +2,16 @@ import { createFileRoute, Link, notFound, redirect } from '@tanstack/react-route
 import type { CSSProperties } from 'react'
 import { Glyph, SiteShell } from '../components/site/SiteShell'
 import siteCss from '../components/site/site.css?url'
+import { requireSignIn } from '../lib/auth/gate'
 import { ALIASES, PLATFORMS, TOOLS, findTool } from '../lib/site/catalog'
 
 export const Route = createFileRoute('/$tool')({
-  beforeLoad: ({ params }) => {
+  beforeLoad: async ({ params, location }) => {
     if (Object.hasOwn(ALIASES, params.tool)) {
       throw redirect({ to: '/$tool', params: { tool: ALIASES[params.tool] } })
     }
     if (!findTool(params.tool)) throw notFound()
+    await requireSignIn(location.href)
   },
   head: ({ params }) => {
     const tool = findTool(params.tool)

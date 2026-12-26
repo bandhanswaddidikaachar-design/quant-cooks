@@ -17,6 +17,7 @@ import {
   createPkcePair,
   createState,
 } from './pkce'
+import { safeReturnPath } from '../auth/id-token'
 import { hasOnlyAudience } from '../site/studio-token'
 
 export type QuantIdErrorCode =
@@ -267,9 +268,22 @@ function clearPending(): void {
   }
 }
 
+const RETURN_STORAGE_KEY = 'quantcooks.return'
+
+/** The page to show once sign-in completes. Read once. */
+export function takeReturnPath(): string {
+  const storage = getBrowserStorage('session')
+  const path = storage?.getItem(RETURN_STORAGE_KEY)
+  storage?.removeItem(RETURN_STORAGE_KEY)
+  return safeReturnPath(path)
+}
+
 export async function startQuantIdSignIn(options?: {
   redirectUri?: string
+  returnTo?: string
 }): Promise<string> {
+  const here = typeof window === 'undefined' ? '/' : `${window.location?.pathname}${window.location?.search}`
+  getBrowserStorage('session')?.setItem(RETURN_STORAGE_KEY, safeReturnPath(options?.returnTo ?? here))
   const redirectUri = options?.redirectUri ?? getQuantIdRedirectUri()
   const discovery = await fetchQuantIdDiscovery()
   const { verifier, challenge } = await createPkcePair()
@@ -551,7 +565,7 @@ function saveStudioToken(token: string, expiresInSeconds = 900): void {
   }
 }
 
-export function logoutQuantId(): void {
+export function logoutQuantId(): Promise<void> {
   try {
     getBrowserStorage('session')?.removeItem(STUDIO_TOKEN_STORAGE_KEY)
   } catch {
@@ -567,6 +581,26 @@ export function logoutQuantId(): void {
   }
   clearPending()
   emitAuthChange()
+  return fetch('/api/session', { method: 'DELETE' }).then(
+    () => undefined,
+    () => undefined,
+  )
+}
+
+/** Gives the server the ID token so it can open the gated pages. */
+async function openServerSession(idToken: string): Promise<void> {
+  const response = await fetchWithTimeout('/api/session', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ idToken }),
+  })
+  if (!response.ok) {
+    throw new QuantIdError(
+      'provider',
+      'QuantCooks could not confirm your sign-in. Please try again.',
+      `HTTP ${response.status}`,
+    )
+  }
 }
 
 function readDefinedString(value: unknown): string | undefined {
@@ -647,6 +681,7 @@ export async function completeQuantIdSignIn(
       createdAt: Date.now(),
     }
 
+    await openServerSession(tokens.idToken)
     clearPending()
     if (
       STUDIO_PROJECTS_ENABLED &&

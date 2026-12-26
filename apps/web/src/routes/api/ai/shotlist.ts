@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { readSessionCookie, verifyIdToken } from '../../../lib/auth/id-token'
 
 const DEFAULT_BIFROST_BASE = 'http://127.0.0.1:8080/v1'
 
@@ -27,6 +28,11 @@ export const Route = createFileRoute('/api/ai/shotlist')({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        // This route spends the server's AI key: signed-in users only.
+        const token = readSessionCookie(request.headers.get('cookie'))
+        if (!token || !(await verifyIdToken(token))) {
+          return Response.json({ error: 'Sign in with QuantID to use the AI shot planner.' }, { status: 401 })
+        }
         let body: Record<string, unknown>
         try {
           body = (await request.json()) as Record<string, unknown>

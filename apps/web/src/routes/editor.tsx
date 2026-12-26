@@ -1,3 +1,4 @@
+import { requireSignIn } from '../lib/auth/gate'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import {
@@ -16,6 +17,7 @@ import {
   DEFAULT_PROJECT_FPS,
   createBaseTracks,
   generateProjectId,
+  latestProjectId,
   loadProject,
   resolveTemplateAspect,
   saveProject,
@@ -31,6 +33,7 @@ import {
 } from '../components/editor/types'
 
 export const Route = createFileRoute('/editor')({
+  beforeLoad: ({ location }) => requireSignIn(location.href),
   validateSearch: (search: Record<string, unknown>): { project?: string; template?: string } => ({
     project: typeof search.project === 'string' ? search.project : undefined,
     template: typeof search.template === 'string' ? search.template : undefined,
@@ -85,8 +88,10 @@ function Editor() {
 
   // Client-only hydration from localStorage so SSR stays deterministic.
   useEffect(() => {
-    if (requestedProjectId) {
-      const existing = loadProject(requestedProjectId)
+    // A reload or a bare /editor link reopens the latest project instead of adding one.
+    const wantedId = requestedProjectId ?? latestProjectId(template)
+    if (wantedId) {
+      const existing = loadProject(wantedId)
       if (existing) {
         setProjectId(existing.id)
         setProjectTitle(existing.title)
@@ -96,7 +101,7 @@ function Editor() {
         hydratedRef.current = true
         return
       }
-      setProjectId(requestedProjectId)
+      setProjectId(wantedId)
     } else if (!projectId) {
       setProjectId(generateProjectId())
     }
@@ -113,7 +118,7 @@ function Editor() {
         title: projectTitle,
         aspect,
         fps: FPS,
-        template,
+        template: template ?? loadProject(projectId)?.template,
         updatedAt: stamp,
         tracks: project.tracks,
         clips: project.clips,

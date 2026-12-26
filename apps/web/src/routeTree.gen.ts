@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CreateRouteImport } from './routes/create'
+import { Route as ApiSessionRouteImport } from './routes/api/session'
+import { Route as SigninRouteImport } from './routes/signin'
 import { Route as ToolRouteImport } from './routes/$tool'
 import { Route as ApiStudioSplatRouteImport } from './routes/api/studio/$'
 import { Route as EditorRouteImport } from './routes/editor'
@@ -26,6 +28,16 @@ const IndexRoute = IndexRouteImport.update({
 const CreateRoute = CreateRouteImport.update({
   id: '/create',
   path: '/create',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSessionRoute = ApiSessionRouteImport.update({
+  id: '/api/session',
+  path: '/api/session',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SigninRoute = SigninRouteImport.update({
+  id: '/signin',
+  path: '/signin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ToolRoute = ToolRouteImport.update({
@@ -64,6 +76,8 @@ export interface FileRoutesByFullPath {
   '/$tool': typeof ToolRoute
   '/api/studio/$': typeof ApiStudioSplatRoute
   '/create': typeof CreateRoute
+  '/api/session': typeof ApiSessionRoute
+  '/signin': typeof SigninRoute
   '/editor': typeof EditorRoute
   '/projects': typeof ProjectsRoute
   '/api/ai/shotlist': typeof ApiAiShotlistRoute
@@ -74,6 +88,8 @@ export interface FileRoutesByTo {
   '/$tool': typeof ToolRoute
   '/api/studio/$': typeof ApiStudioSplatRoute
   '/create': typeof CreateRoute
+  '/api/session': typeof ApiSessionRoute
+  '/signin': typeof SigninRoute
   '/editor': typeof EditorRoute
   '/projects': typeof ProjectsRoute
   '/api/ai/shotlist': typeof ApiAiShotlistRoute
@@ -85,6 +101,8 @@ export interface FileRoutesById {
   '/$tool': typeof ToolRoute
   '/api/studio/$': typeof ApiStudioSplatRoute
   '/create': typeof CreateRoute
+  '/api/session': typeof ApiSessionRoute
+  '/signin': typeof SigninRoute
   '/editor': typeof EditorRoute
   '/projects': typeof ProjectsRoute
   '/api/ai/shotlist': typeof ApiAiShotlistRoute
@@ -97,6 +115,8 @@ export interface FileRouteTypes {
     | '/$tool'
     | '/api/studio/$'
     | '/create'
+    | '/api/session'
+    | '/signin'
     | '/editor'
     | '/projects'
     | '/api/ai/shotlist'
@@ -107,6 +127,8 @@ export interface FileRouteTypes {
     | '/$tool'
     | '/api/studio/$'
     | '/create'
+    | '/api/session'
+    | '/signin'
     | '/editor'
     | '/projects'
     | '/api/ai/shotlist'
@@ -117,6 +139,8 @@ export interface FileRouteTypes {
     | '/$tool'
     | '/api/studio/$'
     | '/create'
+    | '/api/session'
+    | '/signin'
     | '/editor'
     | '/projects'
     | '/api/ai/shotlist'
@@ -128,6 +152,8 @@ export interface RootRouteChildren {
   ToolRoute: typeof ToolRoute
   ApiStudioSplatRoute: typeof ApiStudioSplatRoute
   CreateRoute: typeof CreateRoute
+  ApiSessionRoute: typeof ApiSessionRoute
+  SigninRoute: typeof SigninRoute
   EditorRoute: typeof EditorRoute
   ProjectsRoute: typeof ProjectsRoute
   ApiAiShotlistRoute: typeof ApiAiShotlistRoute
@@ -162,6 +188,20 @@ declare module '@tanstack/react-router' {
       path: '/create'
       fullPath: '/create'
       preLoaderRoute: typeof CreateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/session': {
+      id: '/api/session'
+      path: '/api/session'
+      fullPath: '/api/session'
+      preLoaderRoute: typeof ApiSessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signin': {
+      id: '/signin'
+      path: '/signin'
+      fullPath: '/signin'
+      preLoaderRoute: typeof SigninRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/editor': {
@@ -200,6 +240,8 @@ const rootRouteChildren: RootRouteChildren = {
   ToolRoute: ToolRoute,
   ApiStudioSplatRoute: ApiStudioSplatRoute,
   CreateRoute: CreateRoute,
+  ApiSessionRoute: ApiSessionRoute,
+  SigninRoute: SigninRoute,
   EditorRoute: EditorRoute,
   ProjectsRoute: ProjectsRoute,
   ApiAiShotlistRoute: ApiAiShotlistRoute,

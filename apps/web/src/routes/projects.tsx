@@ -1,3 +1,4 @@
+import { requireSignIn } from '../lib/auth/gate'
 import { useEffect, useState } from 'react'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import {
@@ -19,6 +20,7 @@ import {
 import { QuantIdAuthControl } from '../components/auth/QuantIdAuthControl'
 
 export const Route = createFileRoute('/projects')({
+  beforeLoad: ({ location }) => requireSignIn(location.href),
   component: ProjectsHub,
 })
 
