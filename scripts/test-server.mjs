@@ -29,14 +29,19 @@ export async function loadWorker() {
     { name: 'ECDSA', hash: 'SHA-256' }, privateKey, new TextEncoder().encode(`${head}.${body}`));
 
   const worker = (await import('../apps/web/dist/server/index.js')).default;
-  return { worker, token: `${head}.${body}.${b64(new Uint8Array(signature))}` };
+  const privateJwk = await crypto.subtle.exportKey('jwk', privateKey);
+  return { worker, token: `${head}.${body}.${b64(new Uint8Array(signature))}`, privateJwk };
 }
 
 const TYPES = { js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', woff2: 'font/woff2', png: 'image/png', webmanifest: 'application/manifest+json' };
 
 async function serve(port) {
-  const { worker, token } = await loadWorker();
-  if (realProcess.env.TOKEN_FILE) writeFileSync(realProcess.env.TOKEN_FILE, token);
+  const { worker, token, privateJwk } = await loadWorker();
+  if (realProcess.env.TOKEN_FILE) {
+    writeFileSync(realProcess.env.TOKEN_FILE, token);
+    // Throwaway key, so the browser check can play Quant ID's token endpoint.
+    writeFileSync(`${realProcess.env.TOKEN_FILE}.key`, JSON.stringify(privateJwk));
+  }
   http.createServer(async (req, res) => {
     const url = new URL(req.url, `http://${req.headers.host}`);
     const type = TYPES[url.pathname.split('.').pop()];

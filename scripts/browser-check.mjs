@@ -22,6 +22,52 @@ async function signedIn(viewport) {
   return context;
 }
 
+/** Signs with the test server's key, as Quant ID would for this nonce. */
+async function idToken(nonce) {
+  const jwk = JSON.parse(readFileSync(`${process.env.TOKEN_FILE}.key`, 'utf8'));
+  const key = await crypto.subtle.importKey('jwk', jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const b64 = (v) => Buffer.from(v).toString('base64url');
+  const input = `${b64(JSON.stringify({ alg: 'ES256', kid: 'test' }))}.${b64(JSON.stringify({
+    iss: 'https://id.quantmail.in/oidc', aud: 'quantcooks', sub: 'flow-user', name: 'Flow User', nonce,
+    exp: Math.floor(Date.now() / 1000) + 3600,
+  }))}`;
+  const signature = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, new TextEncoder().encode(input));
+  return `${input}.${b64(new Uint8Array(signature))}`;
+}
+
+// The whole sign-in, with Quant ID played by the test: button, authorize,
+// callback, code exchange, session cookie, back to the page that was asked for.
+for (const [width, height] of [[1366, 850], [390, 844]]) {
+  const context = await browser.newContext({ viewport: { width, height } });
+  let nonce = '';
+  const json = (route, body) =>
+    route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
+  await context.route('https://id.quantmail.in/oidc/**', async (route) => {
+    const url = new URL(route.request().url());
+    const issuer = 'https://id.quantmail.in/oidc';
+    if (url.pathname.endsWith('/openid-configuration')) {
+      return json(route, { issuer, authorization_endpoint: `${issuer}/auth`, token_endpoint: `${issuer}/token`, jwks_uri: `${issuer}/jwks` });
+    }
+    if (url.pathname.endsWith('/token')) return json(route, { id_token: await idToken(nonce) });
+    nonce = url.searchParams.get('nonce');
+    const back = `${url.searchParams.get('redirect_uri')}?code=test-code&state=${url.searchParams.get('state')}`;
+    return route.fulfill({ contentType: 'text/html', body: `<script>location.replace(${JSON.stringify(back)})</script>` });
+  });
+  const page = await context.newPage();
+  await page.goto(`${BASE}/photo`, { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: 'Continue with QuantID' }).click();
+  await page.waitForURL(`${BASE}/photo`, { timeout: 20000 }).catch(() => {});
+  check(`sign-in returns to /photo at ${width}`, page.url() === `${BASE}/photo`, page.url());
+  const cookie = (await context.cookies()).find((c) => c.name === 'qc_session');
+  check(`session cookie is HttpOnly at ${width}`, Boolean(cookie?.httpOnly));
+  // Signing out must close the gate again.
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await page.waitForURL(`${BASE}/`, { timeout: 15000 }).catch(() => {});
+  await page.goto(`${BASE}/photo`, { waitUntil: 'networkidle' });
+  check(`sign-out closes the gate at ${width}`, new URL(page.url()).pathname === '/signin', page.url());
+  await context.close();
+}
+
 for (const [width, height] of [[1366, 850], [390, 844]]) {
   const context = await browser.newContext({ viewport: { width, height } });
   const page = await context.newPage();
