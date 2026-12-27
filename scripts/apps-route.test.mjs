@@ -53,6 +53,11 @@ describe('signed-in requests', () => {
     const traversal = await respondForApp({ request: new Request('http://localhost/apps/video/a', { headers: cookie }), slug: 'video', splat: '../x', bundlesDir: root, verify: signedIn });
     assert.equal(traversal.status, 404);
   });
+  it('redirects /apps/<slug> without trailing slash to /apps/<slug>/ so relative WASM imports resolve', async () => {
+    const res = await respondForApp({ request: new Request('http://localhost/apps/video?webgl=1', { headers: cookie }), slug: 'video', splat: '', bundlesDir: root, verify: signedIn });
+    assert.equal(res.status, 308);
+    assert.equal(res.headers.get('location'), '/apps/video/?webgl=1');
+  });
   it('404 for a missing asset', async () => {
     const res = await respondForApp({ request: new Request('http://localhost/apps/video/nope.js', { headers: cookie }), slug: 'video', splat: 'nope.js', bundlesDir: root, verify: signedIn });
     assert.equal(res.status, 404);

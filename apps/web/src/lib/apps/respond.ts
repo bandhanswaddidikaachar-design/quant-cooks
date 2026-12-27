@@ -29,6 +29,12 @@ export async function respondForApp(input: {
   if (decision.kind === 'notfound' || !input.bundlesDir) {
     return new Response('Not found.', { status: 404, headers: NOT_FOUND_HEADERS })
   }
+  if (input.splat === '') {
+    const reqUrl = new URL(input.request.url)
+    if (reqUrl.pathname === `/apps/${decision.slug}`) {
+      return new Response(null, { status: 308, headers: { location: `/apps/${decision.slug}/${reqUrl.search}`, ...NOT_FOUND_HEADERS } })
+    }
+  }
   const file = await readAppFile(input.bundlesDir, decision.slug, decision.rel)
   if (!file.ok) return new Response('Not found.', { status: 404, headers: NOT_FOUND_HEADERS })
   return new Response(input.request.method === 'HEAD' ? null : file.body, {
