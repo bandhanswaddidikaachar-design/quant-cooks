@@ -34,7 +34,7 @@ export const ISOLATION_HEADERS: Record<string, string> = {
 }
 
 export type FileResult =
-  | { ok: true; path: string; type: string; body: Uint8Array }
+  | { ok: true; path: string; type: string; body: Uint8Array<ArrayBuffer> }
   | { ok: false }
 
 async function isLink(path: string): Promise<boolean> {
