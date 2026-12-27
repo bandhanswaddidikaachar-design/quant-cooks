@@ -35,7 +35,7 @@ jobs:
         run: pnpm --prefix apps/web install --no-frozen-lockfile
 
       - name: Run node test suite
-        run: node --test scripts/quantcooks.test.mjs scripts/site.test.mjs scripts/editor-reload.test.mjs scripts/gate.test.mjs
+        run: node --test scripts/quantcooks.test.mjs scripts/site.test.mjs scripts/editor-reload.test.mjs scripts/gate.test.mjs scripts/apps-gate.test.mjs
 
       - name: Run vitest
         run: pnpm --prefix apps/web run test
