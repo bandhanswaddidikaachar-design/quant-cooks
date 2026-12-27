@@ -6,6 +6,27 @@ import { Glyph, SiteShell } from '../components/site/SiteShell'
 import siteCss from '../components/site/site.css?url'
 import { useSiteMotion } from '../components/site/useSiteMotion'
 import { GROUPS, TOOLS, availabilityLabel } from '../lib/site/catalog'
+import { useQuantIdSession } from '../lib/quantid/useQuantIdSession'
+
+/** Video and Photo editors, shown only to a signed-in visitor. */
+function SignedInLaunchers() {
+  const session = useQuantIdSession()
+  if (!session) return null
+  return (
+    <section className="qc-section" data-reveal aria-label="Your editors">
+      <p className="qc-kicker">Editors</p>
+      <h2>Open an editor.</h2>
+      <div className="qc-actions">
+        <a href="/apps/video/" className="qc-button">
+          Video Editor
+        </a>
+        <a href="/apps/photo/" className="qc-button qc-button-quiet">
+          Photo Editor
+        </a>
+      </div>
+    </section>
+  )
+}
 
 export const Route = createFileRoute('/')({
   head: () => ({
@@ -89,6 +110,8 @@ function HomePage() {
             </div>
           ))}
         </section>
+
+        <SignedInLaunchers />
 
         <ProjectsStrip />
 
