@@ -70,4 +70,11 @@ const alias = await request('/video');
 assert.ok(redirected(alias) && alias.headers.get('location').endsWith('/film'), '/video alias');
 assert.equal((await request('/api/studio/projects', { headers: { authorization: 'Bearer x' } })).status, 404);
 say('ok AI route closed, unknown tool, studio proxy off\n');
+
+// Editor bundles: signed out must redirect to sign-in, never serve a page.
+const editor = await request('/apps/video/');
+assert.ok(redirected(editor) && String(editor.headers.get('location')).startsWith('/signin?return='), 'apps/video signed out');
+assert.notEqual(editor.status, 200);
+assert.equal((await request('/apps/film/')).status, 404, 'unknown app slug');
+say('ok editor bundles need sign-in\n');
 realProcess.exit(0);
