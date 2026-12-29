@@ -10,16 +10,6 @@ cooks.quantrinity.in {
 
     encode gzip zstd
 
-    # QuantStudio local creative engine bridge (unchanged from main)
-    handle /v1/* {
-        reverse_proxy 127.0.0.1:4260
-    }
-
-    handle /api/quantstudio/* {
-        uri strip_prefix /api/quantstudio
-        reverse_proxy 127.0.0.1:4260
-    }
-
     # Everything else goes to the gated Node server, which checks the QuantID
     # session before serving any editor bundle. No static file root here: a
     # static root would serve the editors without sign-in.
